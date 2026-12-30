@@ -272,7 +272,11 @@ async function testFlow(name){
    ['4C 主词条 暴击伤害','单件评分 39.85 分','暴击 10.5%','暴击伤害 21.0%','攻击 11.6%','攻击 60','共鸣效率 10.0%']
     .forEach((t,i)=>ctx.fillText(t,24,52+i*63));
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   await pictureFile(blob);await until(()=>!J.loading,'截图识别');
+   const file=new File([blob],'clip.png',{type:'image/png'});
+   const ev=new Event('paste',{bubbles:true,cancelable:true});
+   Object.defineProperty(ev,'clipboardData',{value:{files:[],items:[{kind:'file',type:'image/png',getAsFile:()=>file}]}});
+   document.dispatchEvent(ev);
+   await until(()=>J.pending&&!J.loading&&!$('#reading'),'剪贴板粘贴截图识别');
    expect(J.pending&&J.item.score===39.85&&J.item.rows.length===5&&S.cost===4&&S.main==='暴击伤害','截图经界面载入原分和五条 '+errorText($('#modal article')?.innerText||JSON.stringify(J.item)));
    expect($('#saveBtn').disabled,'截图识别后必须核对');
    cleanView();actions.raw();await until(()=>$('.reference')?.naturalWidth===640,'截图预览');

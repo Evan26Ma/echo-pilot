@@ -101,7 +101,7 @@ views.score=()=>{
     <div class="section-head"><div><h2>声骸评分</h2>${J.uid?'<small>正在编辑库中声骸</small>':''}</div>
       <div class="action-row"><button class="link" data-a="demo">视频示例</button>
       <button class="btn" data-a="capture">${icon('scan',15)}读取鸣潮窗口</button>
-      <button class="btn" data-a="photo">${icon('pic',15)}导入截图</button>
+      <button class="btn" data-a="photo" title="选择本地截图（Ctrl + U），或直接按 Ctrl + V 粘贴剪贴板截图">${icon('pic',15)}导入截图 <kbd class="btn-kbd">Ctrl+V</kbd></button>
       <button class="btn prime" data-a="import">${icon('import',15)}小维 / JSON 导入</button></div></div>
     ${batchBar()}
     <section class="panel meta-panel" style="--el:${elements[role().element]}">${primaryBox()}</section>
@@ -124,7 +124,7 @@ views.score=()=>{
         </details>
       </section>
     </div>
-    <div class="page-note">${icon('info',14)}分数按满级主词条和已开出的副词条估算。支持直接粘贴截图，图像仅在本机识别。</div>
+    <div class="page-note">${icon('info',14)}<span>分数按满级主词条与已开副词条估算。快捷键：<kbd>Ctrl</kbd> + <kbd>V</kbd> 直接粘贴截图或小维文本上传，<kbd>Ctrl</kbd> + <kbd>U</kbd> 选择本地截图，图像仅在本机离线识别。</span></div>
   </div>`;
   $('#metaFold>summary')?.addEventListener('click',()=>{J.metaOpen=!$('#metaFold').open});
   $('#solverFold>summary')?.addEventListener('click',()=>{J.solverOpen=!$('#solverFold').open});

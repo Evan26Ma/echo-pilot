@@ -215,14 +215,41 @@ function pictureFile(file){
  return readSource(async()=>send('picture',{base64:await readFile(file),kind:'auto'}),'正在识别图片中的声骸与数值…',file);
 }
 changes.imageFile=el=>pictureFile(el.files[0]);
+function pastedImage(cd){
+ const f=[...(cd?.files||[])].find(x=>x.type?.startsWith('image/'));
+ if(f)return f;
+ for(const it of cd?.items||[]){
+   if(it.kind==='file'&&it.type?.startsWith('image/')){const g=it.getAsFile();if(g)return g}
+ }
+ return null;
+}
 document.addEventListener('paste',e=>{
  if(!D||S.running||S.busy)return;
  const modal=$('#modal').open;
- if((modal&&!$('#pasteArea'))||(!modal&&!['library','score'].includes(S.view)))return;
- const file=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));
- if(!file)return;
+ if((modal&&!$('#pasteArea'))||(!modal&&!['guide','library','score'].includes(S.view)))return;
+ const file=pastedImage(e.clipboardData);
+ if(file){
+   e.preventDefault();
+   if(modal)pictureFile(file);else replaceAfterCheck(()=>pictureFile(file));
+   return;
+ }
+ if(modal||S.view!=='score')return;
+ const tag=document.activeElement?.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||document.activeElement?.isContentEditable)return;
+ const text=(e.clipboardData?.getData('text/plain')||'').trim();
+ if(text.length<8)return;
  e.preventDefault();
- if(modal)pictureFile(file);else replaceAfterCheck(()=>pictureFile(file));
+ if(new Blob([text]).size>8*1024*1024)return flash('粘贴内容超过 8 MB，请拆分后再导入',true);
+ replaceAfterCheck(()=>readSource(()=>send('parse',{text}),'正在读取粘贴的声骸内容…'));
+});
+document.addEventListener('keydown',e=>{
+ if(!D||S.running||S.busy||$('#modal').open||e.altKey||e.metaKey||!(e.ctrlKey||e.metaKey))return;
+ if(e.key.toLowerCase()==='u'&&['guide','score','library'].includes(S.view)){
+   const tag=document.activeElement?.tagName;
+   if(tag==='INPUT'||tag==='TEXTAREA')return;
+   e.preventDefault();
+   actions.photo();
+ }
 });
 actions.capture=()=>replaceAfterCheck(()=>readSource(async()=>(await send('capture')).items,'正在核对鸣潮窗口的两次画面…',true));
 
