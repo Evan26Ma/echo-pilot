@@ -1,11 +1,12 @@
 import json
 import unittest
+import os
 from pathlib import Path
 from imports import parse_text, parse_image, Stop
 
 
 def _sample(name):
-    base = Path(r"F:\AI\tmp\echopilot2")
+    base = Path(os.environ.get("ECHO_PILOT_BUILD", r"F:\AI\tmp\echopilot2"))
     for location in ("imports", "roster"):
         path = base / location / name
         if path.is_file():

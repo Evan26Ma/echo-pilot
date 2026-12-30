@@ -90,7 +90,7 @@ class Scoring(unittest.TestCase):
             s.config=config(sample())[0]
             h,l=(s.solve(echo) for echo in DEMO)
             self.assertEqual(h['decision'],'upgrade')
-            self.assertEqual(round(h['preview']['score'],2),30.15)
+            self.assertEqual(round(h['preview']['score'],2),30.14)
             self.assertEqual(round(h['current_probability']*100,2),10.46)
             self.assertEqual(l['decision'],'abandon')
             self.assertEqual(s.solve(DEMO[0]+((2,116),))['decision'],'keep')
@@ -107,6 +107,38 @@ class Scoring(unittest.TestCase):
                     for key in ('main_score','score','maximum'):
                         self.assertAlmostEqual(fast[key],slow[key])
         finally:s.close()
+
+    def test_xw_single_echo_contributions_and_cent_boundaries(self):
+        p=sample(role='1213',cost=1,main='攻击')
+        rows=[(0,99),(1,186),(2,101),(9,94),(5,50)]
+        preview=as_summary(p,rows)['preview']
+        self.assertEqual(preview['main_parts'],[6.0,0])
+        self.assertEqual(preview['contributions'],[12.73,9.97,7.52,4.93,3.75])
+        self.assertEqual((preview['sub_score'],preview['score'],preview['ceiling']),(38.9,44.9,44.9))
+        self.assertEqual(as_summary(p,[])['preview']['score'],6)
+        s=Solver(None,lambda:None)
+        try:
+            for goal,decision in [(44.89,'keep'),(44.90,'keep'),(44.91,'abandon')]:
+                p['target']=goal
+                s.config=config(p)[0]
+                self.assertEqual(s.solve(rows)['decision'],decision)
+                self.assertEqual(as_summary(p,rows)['decision'],decision)
+        finally:s.close()
+
+    def test_xw_cost_bases_and_non_matching_main(self):
+        for k,m,base in [(1,'攻击',82.181),(3,'导电伤害加成',82.882),(4,'暴击',86.132)]:
+            q=as_summary(sample(cost=k,main=m),DEMO[0])['preview']
+            self.assertEqual(q['base'],base)
+        q=as_summary(sample(),DEMO[0])['preview']
+        self.assertEqual(q['main_parts'],[6.38,2.17])
+        self.assertEqual((q['score'],q['sub_score'],q['ceiling']),(30.14,21.59,37.88))
+        different=as_summary(sample(cost=3,main='冷凝伤害加成'),DEMO[0])
+        self.assertFalse(different['matched'])
+        self.assertEqual(different['preview']['score'],as_summary(sample(cost=3,main='导电伤害加成'),DEMO[0])['preview']['score'])
+        zero=as_summary(sample(role='1213',cost=1,main='防御'),DEMO[0])
+        self.assertFalse(zero['matched'])
+        self.assertEqual(zero['preview']['main_score'],0)
+        self.assertEqual(zero['preview']['score'],22.05)
 
     def test_validation(self):
         for kw in [dict(cost=2),dict(cost=3),dict(main='冷凝伤害加成'),dict(scheme='p5',role='1505'),
@@ -134,7 +166,10 @@ class Storage(unittest.TestCase):
         first,external=self.v.add(docs)
         self.assertIsNone(external['total'])
         self.assertEqual(external['item']['score'],0)
-        self.assertAlmostEqual(first['total'],37.902399,places=5)
+        self.assertEqual(first['total'],37.88)
+        self.assertEqual(first['xwScore'],37.88)
+        self.assertEqual(first['item']['score'],30.15)
+        self.assertIsNone(external['xwScore'])
         self.v.preferences(dict(plan=sample(),favorites=['1311','1311','bogus'],male=True,teams={'1311':1,'1310':-4}))
         uid=first['uid']
         self.v.add([card('修改后')],uid)
@@ -150,6 +185,22 @@ class Storage(unittest.TestCase):
         self.assertEqual(v2.prefs['favorites'],['1311'])
         self.assertEqual(v2.prefs['teams'],{'1311':1})
         self.assertFalse(v2.notice)
+
+    def test_old_schemes_keep_their_plan_and_do_not_control_xw_scores(self):
+        old=card(orig=0)
+        old['plan']['scheme']='team'
+        rec=self.v.add([old])[0]
+        self.assertNotEqual(rec['total'],rec['xwScore'])
+        data=json.loads(self.v.path.read_text('utf8'))
+        data['cards'][0].update(xwScore=99,total=999)
+        self.v.path.write_text(json.dumps(data),encoding='utf8')
+        snap=self.v.path.read_bytes()
+        loaded=Vault(self.folder,PLANS).cards[0]
+        self.assertEqual(loaded['plan']['scheme'],'team')
+        self.assertEqual(loaded['item']['score'],0)
+        self.assertEqual(loaded['xwScore'],37.88)
+        self.assertEqual(loaded,rec)
+        self.assertEqual(snap,self.v.path.read_bytes())
 
     def test_invalid_batch_never_partially_writes(self):
         self.v.add([card()])

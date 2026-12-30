@@ -1,8 +1,9 @@
-param([string] $Destination = 'F:\AI\tmp\echopilot2\test',[switch] $Dev)
+param([string] $Destination = '',[switch] $Dev)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$cache = 'F:\AI\tmp\echopilot2'
+$cache=if($env:ECHO_PILOT_BUILD){$env:ECHO_PILOT_BUILD}else{'F:\AI\tmp\echopilot2'}
 $env:TEMP = $env:TMP = $cache
+if(!$Destination){$Destination=Join-Path $cache 'test'}
 $web = Join-Path $cache 'wvsdk'
 New-Item -Path $Destination,$cache -ItemType Directory -Force | Out-Null
 if (!(Test-Path "$web\lib\net462\Microsoft.Web.WebView2.Core.dll")) {

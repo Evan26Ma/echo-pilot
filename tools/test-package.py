@@ -8,7 +8,7 @@ import subprocess
 import sys
 import threading
 
-TEMP = Path(r"F:\AI\tmp\echopilot2")
+TEMP = Path(os.environ.get("ECHO_PILOT_BUILD", r"F:\AI\tmp\echopilot2"))
 STAGE = Path(sys.argv[1] if len(sys.argv)>1 else TEMP/"EchoPilot").resolve()
 SAMPLES = Path(sys.argv[2] if len(sys.argv)>2 else TEMP)
 cur = 0
@@ -50,12 +50,12 @@ def verify_anna(obj):
         assert result['matched'] and abs(result['preview']['score']-summary['preview']['score'])<1e-6
         assert result['decision']==('upgrade','upgrade','keep','abandon')[i%4]
         if i%8==1:
-            assert round(result['preview']['score'],2)==28.07
+            assert round(result['preview']['score'],2)==28.05
             assert round(result['current_probability']*100,2)==4.53
     demo=rpc('practice')
     assert len(demo['cards'])==7
     assert [(s['total'],s['stats']['共鸣效率'],s['erMissing']) for s in demo['plans']]==[
-        (209.54,10,0),(200.79,20,0),(200.79,20,5)]
+        (209.08,10,0),(202.63,20,0),(202.63,20,5)]
     for choice in demo['plans']:
         records={c['uid']:c['item'] for c in demo['cards']}
         picked=[records[x['uid']] for x in choice['picks']]
@@ -80,7 +80,7 @@ def tests():
     rows=[[0,99],[1,174],[7,430],[3,100]]
     q=rpc('score',plan=p,rows=rows)
     print('solver',q['decision'],q['preview']['score'])
-    assert q['decision']=='upgrade' and round(q['preview']['score'],2)==30.15
+    assert q['decision']=='upgrade' and round(q['preview']['score'],2)==30.14
     assert round(100*q['current_probability'],2)==10.46
     for file in sorted((STAGE/'examples').glob('*')):
         if file.suffix in ('.json','.txt'):

@@ -27,10 +27,14 @@ def make_card(data,plans):
     if rows:
         calc=as_summary(p,rows)
         card['total']=round(calc['preview']['score'],6)
+        # Older records may use another strategy. Keep that choice and expose a
+        # separate XW-UID score for consistent sorting regardless of its scale.
+        xw=calc if p['scheme']=='xw' else as_summary(dict(p,scheme='xw',target=35),rows)
+        card['xwScore']=xw['preview']['score']
         card['matched']=calc['matched']
         card['full']=config(p)[0]['max_score']
     else:
-        card['total']=None; card['matched']=None; card['full']=None
+        card.update(total=None,xwScore=None,matched=None,full=None)
     return card
 
 def clean_prefs(obj,plans):

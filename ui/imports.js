@@ -37,7 +37,6 @@ function parseDraft(src,asPicture=false){
  const main=D.mains[cost].includes(src.main)?src.main:fallback;
  item.cost=cost;item.main=main;
  const p={role:id,team:i,slot,cost,main,scheme:'xw',target:35,objective:'tuner'};
- if(!byId[id].valid[cost].includes(main)&&exactSlot(p,t)>=0)p.scheme='team';
  item.warnings=[...new Set(item.warnings)];
  return {plan:p,item,pending:asPicture||item.warnings.length>0,saved:false};
 }
@@ -90,7 +89,7 @@ function useDemo(i=0){
  S.objective='tuner';S.scheme='xw';S.target=35;
  replaceDraft({item:{...blankItem(),source:'视频示例 '+(i?'B':'A'),rows:duplicate(demoRows[i]),name:team().first,set:team().parts[0].name,role:role().name}});
 }
-actions.demo=()=>openModal('同样四条，最后一段还要不要升？',`<p>按心的 4C 暴击主词条、小维权重、35 分目标和优先节省调谐器计算。两件声骸只有双暴的档位不同。</p>
+actions.demo=()=>openModal('同样四条，最后一段还要不要升？',`<p>按心的 4C 暴击主词条、小维单件评分、35 分目标和优先节省调谐器计算。两件声骸只有双暴的档位不同。</p>
  <div class="samples">${demoRows.map((rows,i)=>`<button data-a="useDemo" data-v="${i}"><b>示例 ${i?'B':'A'}</b><span>${summary(rows)}</span>${icon('arrow')}</button>`).join('')}</div><p>选择一个示例载入评分页，不会操作游戏，也不会自动入库。</p>`);
 actions.useDemo=b=>replaceAfterCheck(()=>useDemo(+b.dataset.v));
 function updateCards(news,uid=''){
@@ -255,7 +254,7 @@ actions.capture=()=>replaceAfterCheck(()=>readSource(async()=>(await send('captu
 
 
 let reviewPage=0;
-function reviewBatch(){
+async function reviewBatch(){
  cacheDraft();
  const ready=J.batch.filter(x=>!x.saved&&!x.uid&&validDraft(x)),left=J.batch.filter(x=>!x.saved&&!validDraft(x));
  const edits=J.batch.filter(x=>!x.saved&&x.uid).length;
@@ -265,12 +264,26 @@ function reviewBatch(){
  <div class="import-list">${J.batch.slice(start,start+size).map((d,i)=>`<button class="import-item" data-a="pickEntry" data-v="${i+start}">
   <small>${i+1+start}</small>${avatar(byId[d.plan.role],true)}<span><b>${esc(byId[d.plan.role].name)}　·　${esc(d.item.name||d.item.set||'未命名')}</b>
   <small>${d.plan.cost}C　${esc(prettyMain(d.plan.main))}　·　${d.item.rows.length} 条　·　原分 ${fmt(d.item.score)}</small></span>
-  <span class="${d.saved?'yes':validDraft(d)?'':'caution-text'}">${d.saved?'已保存':d.uid?'待单独保存':validDraft(d)?'可保存':'待核对'}</span>${icon('chev',14)}</button>`).join('')}</div>
+  <span class="batch-score ${d.saved?'yes':validDraft(d)?'':'caution-text'}"><b>${d.item.rows.length?(d.item.rows.every(row=>row[1])?'小维 —':'待补全'):d.item.score==null?'待补全':'仅原分'}</b><small>${d.saved?'已保存':d.uid?'待单独保存':validDraft(d)?'可保存':'待核对'}</small></span>${icon('chev',14)}</button>`).join('')}</div>
   ${count>1?`<div class="pagination"><button class="btn subtle" data-a="batchPage" data-v="-1" ${reviewPage===0?'disabled':''}>上一页</button>${reviewPage+1} / ${count}<button class="btn subtle" data-a="batchPage" data-v="1" ${reviewPage>=count-1?'disabled':''}>下一页</button></div>`:''}`,
   `${left.length?'<button class="btn" data-a="pendingEntry">下一件待核对</button>':''}<button class="btn prime" data-a="saveBatch" ${!ready.length||J.saving?'disabled':''}>${icon('library')}保存 ${Math.min(500,ready.length)} 件</button>`,'wide');
+ const labels=$$('#modal .batch-score b');
+ const jobs=J.batch.slice(start,start+size).map((d,i)=>({d,label:labels[i]}))
+   .filter(({d})=>d.item.rows.length&&d.item.rows.every(row=>row[1]));
+ if(!jobs.length)return;
+ try{
+   const items=jobs.map(({d})=>({plan:{...d.plan,scheme:'xw',target:35},rows:d.item.rows}));
+   const result=await send('compare',{items});
+   result.forEach(({preview},i)=>{
+     const {d,label}=jobs[i];
+     if(label.isConnected)label.textContent=(d.pending?'试算 ':'小维 ')+fmt(preview.score);
+   });
+ }catch(e){
+   if(labels[0]?.isConnected)flash('本页暂时无法重评，'+errorText(e),true);
+ }
 }
-actions.batchReview=()=>{reviewPage=Math.floor(J.batchIndex/40);reviewBatch()};
-actions.batchPage=b=>{reviewPage+=+b.dataset.v;reviewBatch()};
+actions.batchReview=()=>{reviewPage=Math.floor(J.batchIndex/40);return reviewBatch()};
+actions.batchPage=b=>{reviewPage+=+b.dataset.v;return reviewBatch()};
 actions.pendingEntry=()=>{
  const needs=x=>!x.saved&&!validDraft(x);
  const next=J.batch.findIndex((x,i)=>i>J.batchIndex&&needs(x));

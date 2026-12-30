@@ -1,6 +1,7 @@
 """No real game is accessed. Exercise the controller against deterministic transitions."""
 import time
 import unittest
+import os
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
@@ -12,7 +13,7 @@ from reader import Reader, canonical, marks
 ECHO='影烁者'
 SET='长路启航之星'
 ROWS=DEMO[0]+((2,116),)
-FIX=Path(r'F:\AI\tmp\echopilot2\win\fixtures')
+FIX=Path(os.environ.get("ECHO_PILOT_BUILD", r"F:\AI\tmp\echopilot2")) / 'win/fixtures'
 
 class FakeWindow:
     h,pid,armed,navigation_only=6,23,False,False

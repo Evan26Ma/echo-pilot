@@ -51,6 +51,49 @@ def primary(id,cost,main):
     fixed='生命' if cost==1 else '攻击'
     raw=Decimal(str(value))*Decimal(str(ROLL[cost][t]))+Decimal(str(m.get(fixed,0)))*ROLL[cost][fixed]
     return float(raw), bool(value>0)
+
+# Use the single-Echo XW-UID reference caps. Keep the independent stats used
+# for loadout summaries and the legacy Echo Studio presets unchanged.
+XW_CAP={1:{'防御%':22.8},4:{'防御%':41.5,'治疗效果加成':26}}
+
+@lru_cache(maxsize=256)
+def xw_rolls(role,cost):
+    template=WEIGHTS[role]
+    pos=(1,3,4).index(cost)
+    base=Decimal(str(template['score_max'][pos]))
+    check(base.is_finite() and base>0,'小维计分基准无效')
+    # All source values are nonnegative. Truncate each separate contribution,
+    # never a weighted subtotal. Rank tables are tiny and common to all mains.
+    table=[]
+    for i,w in enumerate(weights(template)):
+        factor=Decimal(str(w))*(5000 if i in (5,6,7) else 500)
+        table.append(tuple(int(factor*v/base) for v in STATS[i]['values']))
+    return base,tuple(table)
+
+def xw_config(role,cost,main):
+    base,table=xw_rolls(role,cost)
+    stats=WEIGHTS[role]['main_props'][str(cost)]
+    fixed='生命' if cost==1 else '攻击'
+    parts=[]
+    for key in (key_stat(main),fixed):
+        cap=XW_CAP.get(cost,{}).get(key,ROLL[cost][key])
+        parts.append(int(Decimal(str(cap))*Decimal(str(stats.get(key,0)))*5000/base))
+    return dict(mode='upgrade',scoring='xwuid',weights=weights(WEIGHTS[role]),
+                main_score=sum(parts)/100,max_score=50,
+                xwuid=dict(base=float(base),main_cents=parts,rows=table))
+
+def xw_preview(conf,rows):
+    data=conf['xwuid']
+    top=[r[-1] for r in data['rows']]
+    used={i for i,_ in rows}
+    cs=[data['rows'][i][STATS[i]['values'].index(v)] for i,v in rows]
+    future=sorted((n for i,n in enumerate(top) if i not in used),reverse=True)[:5-len(rows)]
+    main=sum(data['main_cents'])
+    return dict(main_score=main/100,score=(main+sum(cs))/100,
+                maximum=(main+sum(sorted(top,reverse=True)[:5]))/100,
+                contributions=[v/100 for v in cs],ceiling=(main+sum(cs)+sum(future))/100,
+                maxima=[v/100 for v in top],main_parts=[v/100 for v in data['main_cents']],
+                sub_score=sum(cs)/100,base=data['base'])
 def legacies(role):
     out=[]
     for idx,p in enumerate(PRESETS):
@@ -75,7 +118,8 @@ def build_roles():
     out=[]
     for id,c in ROLES.items():
         choices={str(k):[m for m in mains if primary(id,k,m)[1]] for k,mains in MAINS.items()}
-        out.append(dict(c,valid=choices,ranking=raw_rank(id),models=LEGACY[id]))
+        out.append(dict(c,valid=choices,ranking=raw_rank(id),models=LEGACY[id],
+                        grades={k:WEIGHTS[id]['props_grade'][i] for i,k in enumerate((1,3,4))}))
     return out
 
 _PLANS=None
@@ -92,7 +136,7 @@ def team_config(p):
     team=teams[index]
     ok=any(k==p['cost'] and normalized(p['main']) in opts
            for (k,_),opts in zip(team['slots'],team['options']))
-    check(ok,'配队评分只适用于本队推荐的 COST 和主词条，请切换到小维权重')
+    check(ok,'配队评分只适用于本队推荐的 COST 和主词条，请切换到小维单件评分')
     w=[0]*13
     for rank,band in enumerate(team['sub'].split('>')):
         for token in re.split('[/、≈]',band):
@@ -109,9 +153,9 @@ def config(p):
     check(type(cost)==int and cost in MAINS,'只支持 4C、3C、1C')
     check(main in MAINS[cost],f'{cost}C 和主词条不匹配，请重新选择')
     key=p.get('scheme','xw')
-    raw,matched=primary(id,cost,main)
+    _,matched=primary(id,cost,main)
     if key=='xw':
-        conf=dict(mode='upgrade',scoring='qq_bot',weights=weights(WEIGHTS[id]),main_score=raw,max_score=50)
+        conf=xw_config(id,cost,main)
     elif key=='team':
         conf=team_config(p)
         matched=True
@@ -132,6 +176,8 @@ def config(p):
 def quick_score(conf,rows):
     """Same cent quantization as the Rust engine. For bulk reviews without solving a policy."""
     rows=validate(rows)
+    if conf['scoring']=='xwuid':
+        return xw_preview(conf,rows)
     m=conf['scoring']; raw=conf['weights']
     w=[(v if i in (5,6,7) else .1*v)*MAXES[i] for i,v in enumerate(raw)] if m=='qq_bot' else list(raw)
     order=sorted(range(len(w)),key=lambda i:(-w[i],i))
@@ -155,8 +201,13 @@ def quick_score(conf,rows):
 def finish_result(result,conf,rows,matched):
     q=quick_score(conf,rows)
     p=result['preview']
-    p['ceiling']=p['score']+q['ceiling']-q['score']
-    p['maxima']=q['maxima']
+    if conf['scoring']=='xwuid':
+        check(all(abs(p[k]-q[k])<1e-7 for k in ('score','main_score','maximum')) and
+              p['contributions']==q['contributions'],'小维评分与求解器不一致，已停止')
+        p.update(q)
+    else:
+        p['ceiling']=p['score']+q['ceiling']-q['score']
+        p['maxima']=q['maxima']
     result['matched']=matched
     return result
 

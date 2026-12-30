@@ -98,7 +98,7 @@ const modelChoices=(p=plan())=>{
   if(p.role==='1311')ms=ms.filter(x=>!x.title.includes(t.name.includes('同奏')?'电磁模式':'同奏模式'));
   if(p.role==='1210')ms=ms.filter(x=>!x.title.includes(t.name.includes('聚爆')?'震谐模式':'聚爆模式'));
   const local=exactSlot(p,t)>=0?[{key:'team',title:'配队优先级 · 50 分',value:50,target:35}]:[];
-  return [{key:'xw',title:'小维权重 · 50 分',value:50,target:35},...local,...ms];
+  return [{key:'xw',title:'小维单件评分 · 50 分制',value:50,target:35},...local,...ms];
 };
 const selectedModel=()=>modelChoices().find(m=>m.key===S.scheme)||modelChoices()[0];
 function fixModel(reset=false){
@@ -111,7 +111,6 @@ function remember(){
 }
 function syncSlot(n=S.slot){
   const t=team();S.slot=n;S.cost=t.slots[n][0];S.main=S.slotMains[n]||t.slots[n][1];
-  if(S.scheme==='xw'&&!role().valid[S.cost].includes(S.main))S.scheme='team';
   fixModel();
 }
 function setTeam(i,reset=true){
@@ -142,7 +141,7 @@ function loadPlan(p){
 }
 function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slot].includes(S.main)}
 function drawHeader(){
-  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.1</span></div></div>
+  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.1.4</span></div></div>
     <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
     <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':`<button data-a="tour" class="tour-btn" title="手把手带你走一遍主流程">${icon('compass',14)}<span>新手引导</span></button><span class="online"><i></i>本地引擎</span>`}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
@@ -259,14 +258,14 @@ actions.details=()=>{
     <details><summary>${esc(t.source)}与资料来源</summary><p>${t.inferred?'部分建议由套装效果和队友机制推导。':'来自小维公开攻略图的整理。'} 评分权重来自独立的角色快照，分数不直接计算整队伤害。</p>
     ${t.sources.map(x=>`<p class="source-url">${esc(decodeURI(x))}</p>`).join('')}</details>`);
 };
-actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.1.3',`<h3>常用快捷键</h3>
-<p><kbd>Ctrl + V</kbd> 直接粘贴剪贴板截图（支持 Win+Shift+S / 微信 / QQ / 复制的图片文件）自动上传评分，在角色配装、声骸评分、声骸库与导入弹窗均可直接触发；在评分页未选中输入框时也支持直接粘贴小维文本或 JSON。<br>
+actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.1.4',`<h3>常用快捷键</h3>
+<p><kbd>Ctrl + V</kbd> 直接粘贴剪贴板截图（支持 Win+Shift+S / 微信 / QQ / 复制的图片文件）在本地识别并评分，在角色配装、声骸评分、声骸库与导入弹窗均可直接触发；在评分页未选中输入框时也支持直接粘贴小维文本或 JSON。<br>
 <kbd>Ctrl + U</kbd> 快速选择本地截图文件上传识别。<br>
 <kbd>F8</kbd> 后台强化运行中立即停止后续操作。<br>
 <kbd>Esc</kbd> 关闭当前弹窗或新手引导。</p>
 <h3>选角色，选配队，再选槽位</h3>
 <p>头像区支持中文、拼音、外号、武器搜索，点击星标收藏角色。漂泊者的不同属性单独保存队伍。队友头像可以切过去查看搭配。</p>
-<h3>如何判断这件声骸</h3><p>小维换算按角色、COST 和主词条计分。切队会切换适用套装和主词条，通用权重可能不变。局部有对应流派、共鸣链的 Wuwa 预设，可在评分页切换。目标分与资源偏好交给本机 Echo Studio 引擎求解。只有外部分数时会保留原分。</p>
+<h3>如何判断这件声骸</h3><p>小维单件分按角色与 COST 选择基准，满级主词条、固定属性和每条已开副词条分别截断到两位小数后相加。切队会切换适用套装和主词条，通用权重可能不变。局部有对应流派、共鸣链的 Wuwa 预设，可在评分页切换。目标分与资源偏好交给本机 Echo Studio 引擎求解。只有外部分数时会保留原分。</p>
 <h3>后台强化仍属实验功能</h3><p>先按页面说明筛选，检查结果与预算后才能手动启动。客户端可能忽略后台消息。使用第三方自动操作存在资源损失及账号风险，请先了解游戏规则。按住 F8 停止后续操作，已提交的操作无法撤回。</p>
 <h3>数据与隐私</h3><p>本地资料快照 2026.12.29 · ${D.roles.length} 个角色形态 · ${Object.values(D.plans).reduce((a,v)=>a+v.teams.length,0)} 套配队。工坊不需要登录，导入图片不写入声骸库。方案和评分保存在程序旁的 user 文件夹，可从声骸库导出备份。</p><p>资料来自 XutheringWavesUID、Echo Studio v3.1.0 和 echo-policy。素材与许可见随附说明。非游戏官方产品。</p>`);
 document.addEventListener('click',async e=>{

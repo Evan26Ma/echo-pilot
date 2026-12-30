@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("声骸工坊 · Echo Pilot")]
 [assembly: AssemblyProduct("Echo Pilot")]
 [assembly: AssemblyDescription("鸣潮角色配装、声骸评分和窗口强化助手")]
-[assembly: AssemblyVersion("2.1.3.0")]
+[assembly: AssemblyVersion("2.1.4.0")]
 internal class Pilot : Form {
     const string Url = "https://pilot.local/index.html";
     static readonly string Dir = AppDomain.CurrentDomain.BaseDirectory;

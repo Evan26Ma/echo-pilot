@@ -1,5 +1,6 @@
-"""Publish only curated files to a new local F: destination. Never read a vault."""
+"""Publish only curated files to a new local destination. Never read a vault."""
 from __future__ import annotations
+import os
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import argparse
@@ -9,13 +10,13 @@ import shutil
 import stat
 
 ROOT = Path(__file__).resolve().parents[1]
-STAGE = Path(r'F:\AI\tmp\echopilot2\EchoPilot')
+STAGE = Path(os.environ.get("ECHO_PILOT_BUILD", r"F:\AI\tmp\echopilot2")) / 'EchoPilot'
 ASSETS = ('art', 'capture', 'data', 'engine', 'examples', 'licenses', 'model', 'ui')
 DOCS = ('VERSION', '使用说明.txt', 'README.md', 'NOTICE.md', 'IMPORTS.md')
 EXE = ('EchoPilot.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll')
 SRC = ('backend', 'core', 'imports', 'loadout', 'plans', 'rating', 'reader', 'session', 'vault', 'window_io',
        'test_anna', 'test_backend', 'test_imports', 'test_session', 'test_window_flow', 'test_window_native')
-SHOTS = ('overview','lookup','team','practice','score','import','library','pick','fit','faces','automation')
+SHOTS = ('overview','lookup','team','practice','score','smallScore','import','library','pick','fit','faces','automation')
 EXCLUDE = {'.git','.venv','__pycache__','user','diagnostics','node_modules','target','build','dist','exports',
            'test-error.txt','thumbs.db','desktop.ini','.ds_store'}
 BLOCK = {'.tmp','.pyc','.pyo','.bak','.jsonl','.log','.db','.key','.pfx','.pem','.env'}
@@ -77,8 +78,8 @@ def checksums(path,entries):
 def publish(stage, dest, shots):
     stage=stage.resolve(strict=True)
     dest=dest.resolve()
-    if dest.drive.upper() != 'F:' or dest in [ROOT,stage] or dest.is_relative_to(ROOT) or dest.is_relative_to(stage):
-        raise ValueError('Choose an empty folder on F: outside both source and build.')
+    if dest.drive.upper() in ('', 'C:') or dest in [ROOT,stage] or dest.is_relative_to(ROOT) or dest.is_relative_to(stage):
+        raise ValueError('Choose an empty non-system drive folder outside both source and build.')
     if dest.exists() and any(dest.iterdir()):
         raise ValueError('Destination is not empty. No files overwritten.')
     version=(ROOT/'VERSION').read_text(encoding='utf-8-sig').strip()
@@ -128,7 +129,7 @@ def publish(stage, dest, shots):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output',type=Path,help='new empty output folder on F:')
+    parser.add_argument('output',type=Path,help='new empty output folder on a data drive')
     parser.add_argument('--stage',type=Path,default=STAGE)
     parser.add_argument('--previews',action='store_true',help='include screenshots from the isolated UI checks')
     args=parser.parse_args()

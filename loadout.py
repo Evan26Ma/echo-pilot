@@ -65,7 +65,7 @@ def recommend(cards,plans,params):
         if not valid:
             skipped['首位或主词条不符']+=1;continue
         if (c,m) not in configs:
-            configs[c,m]=config(dict(p,cost=c,main=m,scheme='team',target=35))[0]
+            configs[c,m]=config(dict(p,cost=c,main=m,scheme='xw',target=35))[0]
         value=round(quick_score(configs[c,m],a['rows'])['score'],2)
         er=(320 if m=='共鸣效率' else 0)+dict(a['rows']).get(8,0)
         pick={'uid':rec['uid'],'score':value,'er':er/10}
@@ -134,7 +134,7 @@ def suitable(plans,params):
                 slots.append(i)
             if not slots:continue
             slot=max(slots,key=lambda i:(i==t['lead'] and bool(name),main==t['slots'][i][1],i!=t['lead']))
-            q=dict(role=role,team=j,slot=slot,cost=cost,main=main,scheme='team',target=35,objective=p['objective'])
+            q=dict(role=role,team=j,slot=slot,cost=cost,main=main,scheme='xw',target=35,objective=p['objective'])
             preview=quick_score(config(q)[0],rows)
             choices.append(dict(plan=q,slots=slots,preferred=main==t['slots'][slot][1],score=round(preview['score'],2),
                                 ceiling=round(preview['ceiling'],2),lead=slot==t['lead']))

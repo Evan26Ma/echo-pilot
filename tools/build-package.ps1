@@ -1,7 +1,8 @@
-param([switch]$OnlyContent,[string]$Python='F:\AI\tmp\echopilot2\env\Scripts\python.exe')
+param([switch]$OnlyContent,[string]$Python='')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$t='F:\AI\tmp\echopilot2'
+$t=if($env:ECHO_PILOT_BUILD){$env:ECHO_PILOT_BUILD}else{'F:\AI\tmp\echopilot2'}
+if(!$Python){$Python=Join-Path $t 'env\Scripts\python.exe'}
 $stage=Join-Path $t 'EchoPilot'
 $env:TEMP=$env:TMP=$t
 $env:PYTHONDONTWRITEBYTECODE='1'

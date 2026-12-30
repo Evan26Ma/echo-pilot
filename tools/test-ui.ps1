@@ -1,7 +1,7 @@
 param([switch]$Guide,[string]$Package,[switch]$MeasureMemory,[switch]$Profile,[switch]$GpuRendering)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$t='F:\AI\tmp\echopilot2'
+$t=if($env:ECHO_PILOT_BUILD){$env:ECHO_PILOT_BUILD}else{'F:\AI\tmp\echopilot2'}
 $env:TEMP=$env:TMP=$t
 $env:PYTHONDONTWRITEBYTECODE='1'
 $env:PYTHONUTF8='1'

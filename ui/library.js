@@ -1,21 +1,22 @@
 'use strict';
 const L={q:'',role:'',cost:'',order:'recent',layout:'grid',page:0,limit:24,items:new Map(),strict:false,erMin:0,erKey:''};
-const schemeName=p=>p.scheme==='team'?'配队优先级':p.scheme==='xw'?'小维权重':modelChoices(p).find(m=>m.key===p.scheme)?.title||'旧版预设';
+const schemeName=p=>p.scheme==='team'?'配队优先级':p.scheme==='xw'?'小维单件评分':modelChoices(p).find(m=>m.key===p.scheme)?.title||'旧版预设';
 const findRecord=uid=>D.library.find(c=>c.uid===uid);
 const hdate=s=>String(s||'').replace('T',' ').slice(0,16).replaceAll('-','.');
 function libraryCard(r){
  const {item:a,plan:p,uid}=r,c=byId[p.role],t=D.plans[p.role].teams[p.team];
- const warn=reviewMessage(a,p);
- const ratio=r.full?r.total/r.full:-1;
- const tier=ratio>=0.8?'tier-s':ratio>=0.65?'tier-a':'tier-b';
- const pctW=ratio>=0?Math.min(100,Math.max(4,Math.round(ratio*100))):0;
- const scoreHtml=`<strong>${fmt(r.total)}</strong><small>${r.full?' / '+r.full:'只有原分'}</small>${r.full?`<div class="score-rail"><i style="width:${pctW}%"></i></div>`:''}`;
+ const warn=reviewMessage(a,{...p,scheme:'xw'});
+ const score=r.xwScore,grade=score==null?null:xwGrade(score,p);
+ const tier=grade?.rank>=4?'tier-s':grade?.rank>=2?'tier-a':'tier-b';
+ const pctW=Math.min(100,Math.max(0,(score||0)*2));
+ const scoreHtml=grade?`<small>小维 · ${grade.label}</small><strong>${fmt(score)}</strong><div class="score-rail"><i style="width:${pctW}%"></i></div>`:
+   `<small>${a.score==null?'待补全':'仅原分'}</small><strong>${fmt(a.score)}</strong>`;
  return `<article class="vault-card panel ${tier}">
    <div class="record-head"><div class="mini" style="--el:${elements[c.element]}">${avatar(c,true)}</div>
      <div class="cut"><b title="${esc(a.name)}">${esc(a.name||c.name+'的声骸')}</b><small>${esc(c.name)} · ${esc(t.name)}</small></div>
      <div class="record-score">${scoreHtml}</div></div>
    <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>
-       ${a.score!=null?`<em class="raw-tag">原分 ${fmt(a.score)}</em>`:''}
+       ${a.score!=null&&grade?`<em class="raw-tag">原分 ${fmt(a.score)}</em>`:''}
        ${warn?`<i class="caution-text" title="${esc(warn)}">${icon('info',14)}</i>`:''}</div>
    <div class="stat-chips">${a.rows.length?a.rows.map(([i,v])=>`<span class="${i<2?'crit':i===8?'eff':''}">${statName(i)} <b>${val(i,v)}</b></span>`).join(''):'<span>未录入副词条，暂不能重评</span>'}</div>
    <div class="record-score list-score">${scoreHtml}</div>
@@ -35,7 +36,7 @@ function listCards(reset=false){
    const a=c.item,p=c.plan,role=byId[p.role];
    return [role.name,...role.aliases,a.name,a.note,a.set,a.source,p.main,summary(a.rows),schemeName(p)].some(x=>cleanName(x).includes(q));
  });
- if(L.order==='ratio')list.sort((a,b)=>(b.full?b.total/b.full:-1)-(a.full?a.total/a.full:-1));
+ if(L.order==='ratio')list.sort((a,b)=>(b.xwScore??-1)-(a.xwScore??-1));
  if(L.order==='raw')list.sort((a,b)=>(b.item.score??-1)-(a.item.score??-1));
  if(L.order==='recent')list.sort((a,b)=>b.created.localeCompare(a.created));
  if(L.order==='cost')list.sort((a,b)=>b.plan.cost-a.plan.cost);
@@ -71,11 +72,11 @@ views.library=()=>{
    <div class="library-tools"><div class="searchbox">${icon('search')}<input type="search" id="libQ" placeholder="搜索声骸、合鸣、词条或备注" value="${esc(L.q)}"></div>
    <button class="role-select" id="libRole" data-a="filterRole" aria-label="按角色筛选" ${roles.size?'':'disabled'}>${L.role?avatar(byId[L.role]):''}<span>${esc(byId[L.role]?.name||'全部角色')}</span>${icon('down',14)}</button>
    <select id="libCost" aria-label="按 COST 筛选">${option('','全部 COST',L.cost)}${[4,3,1].map(n=>option(n,n+'C',L.cost)).join('')}</select>
-   <select id="libOrder" aria-label="排序方式">${choices({recent:'最近保存',ratio:'本地得分率 ↓',raw:'外部原分 ↓',cost:'COST ↓'},L.order)}</select>
+   <select id="libOrder" aria-label="排序方式">${choices({recent:'最近保存',ratio:'小维评分 ↓',raw:'外部原分 ↓',cost:'COST ↓'},L.order)}</select>
    <div class="view-switch" role="group" aria-label="声骸库视图切换"><button data-a="libLayout" data-v="grid" class="${L.layout==='grid'?'on':''}" title="卡片视图" aria-pressed="${L.layout==='grid'}">${icon('grid',14)}<span>卡片</span></button><button data-a="libLayout" data-v="list" class="${L.layout==='list'?'on':''}" title="紧凑列表" aria-pressed="${L.layout==='list'}">${icon('list',14)}<span>列表</span></button></div>
    <span id="countResults" class="muted"></span></div>
    <div id="vaultGrid" class="${L.layout==='list'?'list-view':''}"></div><div id="libPages" class="pagination"></div>
-   <div class="page-note">${icon('info',14)}对比和挑选五件使用整个声骸库，列表筛选仅影响浏览。不同评分规则请先统一重评。</div>
+   <div class="page-note">${icon('info',14)}卡片按各记录的角色显示小维单件分。对比和挑选五件按当前角色重算，使用整个声骸库。</div>
  </div>`;
  listCards();
 };
@@ -93,7 +94,9 @@ function openCard(uid,p=null){
    clearDraft();
    const item={...blankItem(),...duplicate(card.item),main:card.plan.main,cost:card.plan.cost};
    if(p&&!item.role)item.role=byId[card.plan.role].name;
-   replaceDraft({item,plan:p||card.plan,uid:p?'':uid,saved:!p});
+   const savedPlan=card.plan.scheme==='xw'?card.plan:{...card.plan,scheme:'xw',target:35};
+   replaceDraft({item,plan:p||savedPlan,uid:p?'':uid,saved:!p});
+   if(!p&&card.plan.scheme!=='xw')flash('已按小维重评，库中原方案为「'+schemeName(card.plan)+'」。修改并保存后才会更新。');
    if(p)flash('按'+role().name+'的「'+team().name+'」重新评分，保存将新增一件');
  });
 }
@@ -102,7 +105,6 @@ function reeval(p,snapshot=plan()){
  const q={...snapshot,cost:p.cost,main:p.main};
  q.slot=Math.max(0,exactSlot(q));
  if(!modelChoices(q).some(m=>m.key===q.scheme)){q.scheme='xw';q.target=35}
- if(q.scheme==='xw'&&!byId[q.role].valid[q.cost].includes(q.main)&&exactSlot(q)>=0)q.scheme='team';
  return q;
 }
 actions.rescore=b=>rescoreDialog(b.dataset.v,S.role);
@@ -184,17 +186,17 @@ function paintPractice(index){
    `换上带共鸣效率的莳植熊蜂，多补 ${r.stats['共鸣效率']-base.stats['共鸣效率']}% 效率，五件总分降低 ${loss} 分。`;
  openModal('安娜 · 逆光跃彩之约 ×5',`<section class="practice">
    <div class="row practice-control"><b>声骸需要补的共鸣效率</b><div class="modes">${opts}</div></div>
-   <div class="practice-metrics"><span>配队总分 <b>${fmt(r.total)}</b> / 250</span>
+   <div class="practice-metrics"><span>小维合计 <b>${fmt(r.total)}</b> / 250</span>
    <span>共鸣效率 <b>+${r.stats['共鸣效率']}%</b></span>
    <span>暴击 <b>+${r.stats['暴击']}%</b></span><span>暴击伤害 <b>+${r.stats['暴击伤害']}%</b></span></div>
    <div class="notice ${r.erMissing>0?'caution':''}" role="status">${esc(note)}</div>
    <div class="practice-list">${pieces}</div>
-   <small>7 件模拟样例中，噼啪啪不属于逆光套。按配队优先级统一评分，只统计声骸属性。试配不写入声骸库，也不操作游戏。</small>
+   <small>7 件模拟样例中，噼啪啪不属于逆光套。按小维逐件计分，只统计声骸属性。试配不写入声骸库，也不操作游戏。</small>
    </section>`,'<button class="btn" data-a="close">返回角色配装</button>','compare-dialog');
  if(index!==0||document.activeElement===document.body)$('#modal [aria-pressed="true"]')?.focus({preventScroll:true});
 }
 actions.compare=async()=>{
- const src=plan(),list=D.library.filter(c=>c.plan.cost===src.cost&&c.plan.main===src.main&&c.item.rows.length);
+ const src={...plan(),scheme:'xw',target:35},list=D.library.filter(c=>c.plan.cost===src.cost&&c.plan.main===src.main&&c.item.rows.length);
  if(!list.length)return openModal('同槽对比',`<p>库里暂时没有含副词条的 ${src.cost}C · ${esc(prettyMain(src.main))}。选择其他槽位或先导入声骸。</p>`);
  const key=++queryRun;
  openModal('同槽对比','<div class="loadingline"><i class="spinner"></i>按当前角色统一重评…</div>');
@@ -213,17 +215,17 @@ actions.compare=async()=>{
 };
 function showComparison(){
  const rows=L.ranking,start=L.rankPage*30,ct=Math.ceil(rows.length/30);
- openModal(role().name+' · '+S.cost+'C '+prettyMain(S.main)+' 对比',`<p>${esc(team().name)} · ${esc(schemeName(plan()))}，共 ${rows.length} 件，按同一规则下的当前得分排列。绿色标出推荐合鸣。点击一件查看重评。</p>
+ openModal(role().name+' · '+S.cost+'C '+prettyMain(S.main)+' 对比',`<p>${esc(team().name)} · 小维单件评分，共 ${rows.length} 件，按同一规则下的当前得分排列。绿色标出推荐合鸣。点击一件查看重评。</p>
    ${reviewMessage({})?`<div class="notice caution">${esc(reviewMessage({}))}。</div>`:''}
    <div class="import-list">${rows.slice(start,start+30).map(({rec:r,score,fit,ceiling},i)=>`<button class="import-item ranking" data-a="inspectRank" data-v="${r.uid}">
      <small>${start+i+1}</small>${avatar(byId[r.plan.role],true)}<span><b>${esc(r.item.name||'未命名声骸')} · <span class="${fit?'yes':'muted'}">${esc(r.item.set||'未填套装')}</span></b>
      <small>${esc(summary(r.item.rows))}</small></span>
-     <span><b>${fmt(score)}</b><small>${r.item.rows.length===5?'满五条':'上限 '+fmt(Math.min(ceiling,selectedModel().value))}</small></span>${icon('chev',14)}</button>`).join('')}</div>
+     <span><b>${fmt(score)}</b><small>${r.item.rows.length===5?'满五条':'上限 '+fmt(ceiling)}</small></span>${icon('chev',14)}</button>`).join('')}</div>
      ${ct>1?`<div class="pagination"><button data-a="rankPage" data-v="-1" class="btn subtle" ${!L.rankPage?'disabled':''}>上一页</button>${L.rankPage+1} / ${ct}<button data-a="rankPage" data-v="1" class="btn subtle" ${L.rankPage===ct-1?'disabled':''}>下一页</button></div>`:''}`,
      '<button class="btn" data-a="close">返回</button>','compare-dialog');
 }
 actions.rankPage=b=>{L.rankPage+=+b.dataset.v;showComparison()};
-actions.inspectRank=b=>openCard(b.dataset.v,plan());
+actions.inspectRank=b=>openCard(b.dataset.v,{...plan(),scheme:'xw',target:35});
 actions.pickFive=async()=>{
  const key=++queryRun,t=team();
  const erKey=S.role+'-'+S.team;
@@ -241,7 +243,7 @@ actions.pickFive=async()=>{
      <strong>${x?fmt(x.score):'—'}</strong>${icon('chev',14)}</button>`;
  }).join('');
  openModal(role().name+' · '+t.name,`<div class="row"><h3>${r.count===5?'五件齐全':'已匹配 '+r.count+' / 5 件'}</h3>
-   <span class="muted">${r.count===5?'合计 '+fmt(r.total)+' / 250':'保留空位，不补入冲突件'}</span></div>
+   <span class="muted">${r.count===5?'小维合计 '+fmt(r.total)+' / 250':'保留空位，不补入冲突件'}</span></div>
    <p>${t.parts.map((p,i)=>esc(p.name)+' '+r.counts[i]+'/'+p.count).join('　·　')}</p>
    <div class="pick-options">
      <label class="tick"><input type="checkbox" id="strictMains" ${L.strict?'checked':''}>仅用已选主词条</label>
@@ -255,7 +257,7 @@ actions.pickFive=async()=>{
    </details>
    ${r.erMissing>0?`<p class="caution-text">共鸣效率还差 ${r.erMissing}%。已优先凑齐槽位，并展示能提供最多效率的组合。</p>`:''}
    <div class="import-list pick-list">${list}</div>
-   <p>按「配队优先级」统一重评。先凑齐五件和首位，再满足效率下限，最后比较总分。每种声骸限一件，须有五条副词条、名称与合鸣。</p>
+   <p>按小维单件评分统一重评。先凑齐五件和首位，再满足效率下限，最后比较总分。每种声骸限一件，须有五条副词条、名称与合鸣。</p>
    ${r.unverified?`<p class="caution-text">有 ${r.unverified} 种名称未收录于图鉴，按录入信息匹配，请核对。</p>`:''}
    ${r.inferred?`<p class="caution-text">候选中有 ${r.inferred} 种声骸的 COST 由图鉴类别推算，请在游戏内核对。</p>`:''}
    <p>${Object.entries(r.skipped).map(([k,n])=>esc(k)+' '+n).join('　·　')}</p>`,
@@ -279,6 +281,6 @@ $('#modal').addEventListener('keydown',e=>{
 });
 actions.openFit=b=>{
  const c=findRecord(b.dataset.v);if(!c)return;
- openCard(c.uid,{...plan(),slot:+b.dataset.ix,cost:c.plan.cost,main:c.plan.main,scheme:'team',target:35});
+ openCard(c.uid,{...plan(),slot:+b.dataset.ix,cost:c.plan.cost,main:c.plan.main,scheme:'xw',target:35});
 };
 

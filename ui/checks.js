@@ -85,18 +85,30 @@ async function testFlow(name){
    const before=JSON.stringify([D.library,plan(),L.erMin,J.item]);
    expect(!!$('[data-a="practice"]'),'安娜配装样例入口');
    await actions.practice();
-   expect($$('.practice-row').length===5&&$('#modal').innerText.includes('209.54'),'样例默认五件');
+   expect($$('.practice-row').length===5&&$('#modal').innerText.includes('209.08'),'样例默认五件');
    $('[data-a="practiceTab"][data-v="2"]').click();
    expect($('#modal').innerText.includes('还差 5%'),'样例效率缺口');
    $('[data-a="practiceTab"][data-v="1"]').click();
-   expect($('#modal').innerText.includes('200.79')&&$$('.practice-row.changed').length===1,'样例更换 1C');
+   expect($('#modal').innerText.includes('202.63')&&$$('.practice-row.changed').length===1,'样例更换 1C');
    expect($$('.practice-row .cost').every(e=>e.offsetHeight<38),'样例 COST 不换行');
    expect(before===JSON.stringify([D.library,plan(),L.erMin,J.item]),'试配不改变配装、草稿或库存');
  }else if(name==='score'||name==='smallScore'){
    useDemo(0);
    await until(()=>!J.loading,'计算评分');
-   expect(J.result?.decision==='upgrade'&&fmt(J.result.preview.score)==='30.15','示例 A '+(J.error||J.result?.preview.score));
+   expect(J.result?.decision==='upgrade'&&fmt(J.result.preview.score)==='30.14','示例 A '+(J.error||J.result?.preview.score));
    expect($('#result').innerText.includes('10.46%'),'示例概率');
+   expect($('#singleScore').textContent==='30.14'&&$('#ruleTitle').textContent==='小维单件评分','展示具体小维分数');
+   expect(['8.55','21.59','6.38','2.17','4.86','37.88'].every(v=>$('#result').innerText.includes(v)),'逐项拆分、目标差距与理论上限');
+   expect($('.grade-mark').textContent==='A','模板分档');
+   if(name==='score'){
+     changes.stat({dataset:{ix:'4'},value:'2'});
+     await until(()=>!J.loading,'未填档位时保留完整词条分数');
+     expect($('#singleScore').textContent==='30.14'&&J.result.partial&&$('#saveBtn').disabled,'未填档位只试算且禁止保存');
+     expect(!$('#brief').textContent.includes('达标概率')&&!$('#result').textContent.includes('10.46%'),'半填词条时不显示达标概率');
+     actions.dropStat({dataset:{v:'4'}});
+     await until(()=>!J.loading,'撤销未填档位');
+     expect($('#singleScore').textContent==='30.14'&&!$('#saveBtn').disabled,'撤销后恢复完整判断');
+   }
  }else if(name==='import'){
    useDemo(1);await until(()=>!J.loading,'示例 B');
    expect(J.result?.decision==='abandon','示例 B 结论');
@@ -119,11 +131,12 @@ async function testFlow(name){
    const parsed=await send('parse',{text});
    putImports(parsed);await until(()=>!J.loading,'批量导入');
    expect(J.batch.length===6&&!J.pending,'批量导入计划');
-   actions.batchReview();
+   await actions.batchReview();
+   expect($$('.batch-score b').length===6&&/小维 \d+\.\d{2}/.test($('.batch-score b').textContent),'批量导入逐件评分');
    await actions.saveBatch($('#modal [data-a="saveBatch"]'));
    expect(D.library.length===6&&J.batch.every(x=>x.saved),'批量保存');
    clearDraft();show('library');
-   expect($$('.vault-card').length===6,'声骸库卡片');
+   expect($$('.vault-card').length===6&&$('.record-score strong').textContent===fmt(D.library[0].xwScore),'声骸库卡片显示小维分数');
    $('[data-a="libLayout"][data-v="list"]').click();
    expect($('#vaultGrid').classList.contains('list-view')&&$$('.vault-card').length===6,'声骸库紧凑列表模式');
    expect($('#vaultGrid').scrollWidth<=$('#vaultGrid').clientWidth+2,'声骸库列表横向溢出');
@@ -220,6 +233,10 @@ async function testFlow(name){
      pushResult(1,'绝息魄',[[0,99]]);pushResult(1,'绝息魄',[[0,99],[1,174]]);pushResult(2,'解形煞',[[8,92]]);
      expect(!$('#timeline [data-a="reviewRun"]'),'运行中不可将结果转到评分');
      S.running=false;paintHistory();expect(!!$('#timeline [data-a="reviewRun"]')&&A.records.size===2,'每件只保留一条记录');
+     const savedScheme=S.scheme;
+     S.scheme=A.lastPlan.scheme==='xw'?'team':'xw';paintHistory();
+     expect($('#timeline .latest strong').textContent.includes('小维')===(A.lastPlan.scheme==='xw'),'按上轮方案标记分数');
+     S.scheme=savedScheme;
      changes.autoSlot({value:'3'});actions.reviewRun();await until(()=>!J.loading,'核对上轮结果');
      expect(S.view==='score'&&J.batch.length===2&&J.item.name==='绝息魄'&&J.item.rows.length===2&&J.pending&&S.cost===3&&$('#saveBtn').disabled,'核对使用上轮真实槽位与最后词条');
      selectImport(1);await until(()=>!J.loading,'切换上轮第二件');
@@ -252,8 +269,10 @@ async function testFlow(name){
    const data=await send('parse',{text:importExample});
    putImports(data,true);await until(()=>!J.loading,'核对图片草稿');
    expect(J.pending&&$('#saveBtn').disabled,'图片必须先核对');
+   expect($('#singleScore').textContent==='30.14'&&$('.orig').textContent.includes('30.15')&&$('.orig').textContent.includes('-0.01'),'小维试算与外部原分分别保留');
+   expect(!$('#brief').textContent.includes('达标概率')&&!$('#result').textContent.includes('10.46%'),'核对前隐藏概率');
    actions.reviewed();await until(()=>!J.loading,'确认后重评');
-   expect(!J.pending&&!$('#saveBtn').disabled,'核对后可保存');
+   expect(!J.pending&&!$('#saveBtn').disabled&&$('#brief').textContent.includes('10.46%'),'核对后可保存并显示概率');
    await actions.save();await until(()=>!J.loading,'保存后重评');
    expect(J.saved&&$('#saveBtn').disabled,'保存结果显示');
    changes.value({dataset:{ix:'0'},value:'93'});

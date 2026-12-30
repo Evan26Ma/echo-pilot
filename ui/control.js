@@ -230,7 +230,7 @@ function paintHistory(){
  const snap=A.snapshot,last=A.prev;
  log.innerHTML=`<div class="row history-head"><h3>${S.running&&!A.trial?'本轮':'上轮'}记录 <small>${esc(last?.role)}　·　${esc(last?.set)}</small></h3>
    <small>选择 ${A.spent[0]} / ${last?.pieces} 件　·　调谐器 ${A.spent[1]} / ${last?.tuners}　·　估算经验 ${number(A.spent[2])} / ${number(last?.xp||0)}</small></div>
-   ${snap?`<div class="latest"><b>${esc(snap.name)} · +${snap.rows.length*5}</b><strong>${fmt(snap.result.preview.score)} 分</strong><b>${decisionText[snap.result.decision]}</b><span>${esc(summary(snap.rows))}</span></div>`:''}
+   ${snap?`<div class="latest"><b>${esc(snap.name)} · +${snap.rows.length*5}</b><strong>${A.lastPlan?.scheme==='xw'?'小维 ':''}${fmt(snap.result.preview.score)} 分</strong><b>${decisionText[snap.result.decision]}</b><span>${esc(summary(snap.rows))}</span></div>`:''}
    ${A.records.size&&!S.running&&!A.waiting?`<div class="row history-head export-run"><small>仅取每件最后一次通过复核的词条，入库前请再对照游戏。</small><button class="btn" data-a="reviewRun">${icon('score',16)}转到评分核对 ${A.records.size} 件</button></div>`:''}
    <div class="log-body">${A.history.slice(0,100).map(m=>`<p><time>${esc(m.stamp)}</time>${esc(m.text)}</p>`).join('')}</div>`;
 }
@@ -256,7 +256,7 @@ function progress(m){
  }
  if(m.pieces!==A.spent[0]&&!m.result)A.snapshot=null;
  A.spent=[m.pieces,m.tuners,m.xp];
- A.history.unshift({stamp:m.stamp,text:m.text+(m.result?' · '+fmt(m.result.preview.score)+' 分 · '+decisionText[m.result.decision]:'')});
+ A.history.unshift({stamp:m.stamp,text:m.text+(m.result?' · '+(A.lastPlan?.scheme==='xw'?'小维 ':'')+fmt(m.result.preview.score)+' 分 · '+decisionText[m.result.decision]:'')});
  if(A.history.length>100)A.history.length=100;
  A.message=m.text;
  paintRun();paintHistory();

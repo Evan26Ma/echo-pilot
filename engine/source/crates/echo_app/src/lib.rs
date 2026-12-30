@@ -65,6 +65,16 @@ pub enum Scoring {
     WuwaEchoTool,
     McBoostAssistant,
     QqBot,
+    Xwuid,
+}
+/// Exact per-roll scores in hundredths of a point. The desktop adapter derives
+/// these from the character's COST-specific denominator with decimal arithmetic.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct XwuidTable {
+    pub rows: [Vec<u16>; 13],
+    pub main_cents: [u16; 2],
+    pub base: f64,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -75,6 +85,8 @@ pub struct Config {
     pub main_score: f64,
     pub max_score: f64,
     pub target: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub xwuid: Option<XwuidTable>,
     /// Echo, tuner, premium sealed tube, frequency relative values.
     pub costs: [f64; 4],
 }
@@ -87,6 +99,7 @@ impl Default for Config {
             main_score: 0.,
             max_score: 100.,
             target: 70.,
+            xwuid: None,
             costs: [0., 1., 0., 1000.],
         }
     }
@@ -150,12 +163,22 @@ pub struct SolveResponse {
 enum Scorer {
     Linear(LinearScorer),
     Fixed(FixedScorer),
+    Xwuid(Box<XwuidTable>),
 }
 impl InternalScorer for Scorer {
     fn buff_score_internal(&self, index: usize, value: u16) -> Result<u16, ScorerError> {
         match self {
             Self::Linear(s) => s.buff_score_internal(index, value),
             Self::Fixed(s) => s.buff_score_internal(index, value),
+            Self::Xwuid(table) => {
+                let values = metadata::BUFF_VALUE_OPTIONS.get(index).ok_or(
+                    ScorerError::InvalidBuffIndex { buff_index: index, buff_value: value },
+                )?;
+                let tier = values.binary_search(&value).map_err(|_| {
+                    ScorerError::InvalidBuffValue { buff_index: index, buff_value: value }
+                })?;
+                Ok(table.rows[index][tier])
+            }
         }
     }
 }
@@ -164,11 +187,13 @@ impl Scorer {
         match self {
             Self::Linear(s) => s.buff_score_display(index, value),
             Self::Fixed(s) => s.buff_score_display(index, value).map(f64::from),
+            Self::Xwuid(_) => self.buff_score_internal(index, value).map(|v| f64::from(v) / 100.),
         }
     }
     fn main(&self) -> f64 {
         match self {
             Self::Linear(s) => s.main_buff_score(),
+            Self::Xwuid(s) => f64::from(s.main_cents[0] + s.main_cents[1]) / 100.,
             _ => 0.,
         }
     }
@@ -192,6 +217,12 @@ impl Scorer {
     }
     fn target(&self, target: f64) -> AppResult<u16> {
         match self {
+            Self::Xwuid(s) => {
+                if !target.is_finite() || !(0.0..=50.0).contains(&target) {
+                    return Err(AppError::input("小维单件目标应在 0 至 50 分之间。"));
+                }
+                Ok(((target * 100.).round() as u16).saturating_sub(s.main_cents[0] + s.main_cents[1]))
+            }
             Self::Linear(s) => s
                 .target_from_display(target)
                 .map_err(|_| AppError::input("目标分数必须非负，且内部副词条目标不能超过 65535。")),
@@ -231,7 +262,25 @@ fn build_scorer(c: &Config) -> AppResult<Scorer> {
     {
         return Err(AppError::input("评分参数必须是有限非负数。"));
     }
+    if c.xwuid.is_some() != (c.scoring == Scoring::Xwuid) {
+        return Err(AppError::input("小维档位表和评分模式不匹配。"));
+    }
     let scorer = match c.scoring {
+        Scoring::Xwuid => {
+            let table = c.xwuid.as_ref().ok_or_else(|| AppError::input("缺少小维档位表。"))?;
+            let main = table.main_cents.iter().map(|&v| u32::from(v)).sum::<u32>();
+            if !table.base.is_finite() || table.base <= 0. || c.max_score != 50.
+                || main > 5000 || (c.main_score * 100. - f64::from(main)).abs() > 1e-7
+                || table.rows.iter().enumerate().any(|(i, row)| {
+                    row.len() != metadata::BUFF_VALUE_OPTIONS[i].len()
+                        || !row.is_sorted() || row.iter().any(|&v| v > 5000)
+                })
+                || table.rows.iter().flatten().all(|&v| v == 0)
+            {
+                return Err(AppError::input("小维计分基准、档位表或主属性分无效。"));
+            }
+            Scorer::Xwuid(Box::new(table.clone()))
+        }
         Scoring::Fixed => {
             if c.weights
                 .iter()
@@ -551,4 +600,60 @@ pub fn service_with_limits(states: usize, transitions: usize) -> Service {
         max_states: states,
         max_transitions: transitions,
     })
+}
+
+#[cfg(test)]
+mod xwuid_tests {
+    use super::*;
+
+    fn sample() -> Config {
+        let mut rows = std::array::from_fn(|i| vec![0; metadata::BUFF_VALUE_OPTIONS[i].len()]);
+        rows[0] = vec![801, 877, 954, 1030, 1106, 1183, 1259, 1335];
+        Config {
+            scoring: Scoring::Xwuid,
+            mode: Mode::Upgrade,
+            main_score: 8.55,
+            max_score: 50.,
+            target: 21.14,
+            xwuid: Some(XwuidTable { rows, main_cents: [638, 217], base: 86.132 }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn direct_rank_lookup_and_exact_target() {
+        let scorer = build_scorer(&sample()).unwrap();
+        let p = scorer.preview(&vec![(0, 99), (5, 50)], 21.14).unwrap();
+        assert_eq!(p.contributions, vec![12.59, 0.]);
+        assert_eq!(p.target_internal, 1259);
+        assert_eq!(scorer.target(21.15).unwrap(), 1260);
+        assert_eq!(scorer.target(6.).unwrap(), 0);
+        assert!(scorer.buff_score_internal(0, 98).is_err());
+        assert!(scorer.buff_score_internal(13, 99).is_err());
+        assert!(scorer.target(50.01).is_err());
+    }
+
+    #[test]
+    fn malformed_tables_never_enter_the_solver() {
+        let mut c = sample();
+        c.xwuid = None;
+        assert!(build_scorer(&c).is_err());
+        let mut c = sample();
+        c.scoring = Scoring::QqBot;
+        assert!(build_scorer(&c).is_err());
+        for index in 0..7 {
+            let mut c = sample();
+            let table = c.xwuid.as_mut().unwrap();
+            match index {
+                0 => table.rows[0].clear(),
+                1 => table.rows[0][2] = 0,
+                2 => table.rows[0][7] = 5001,
+                3 => table.main_cents[0] = 1,
+                4 => table.base = 0.,
+                5 => table.base = f64::NAN,
+                _ => table.rows[0].fill(0),
+            }
+            assert!(build_scorer(&c).is_err(), "case {index}");
+        }
+    }
 }

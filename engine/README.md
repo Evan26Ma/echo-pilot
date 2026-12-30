@@ -6,7 +6,9 @@
 
 标准输入和输出都使用 UTF-8 编码，每行一个完整 JSON 对象，行尾换行。请按请求顺序逐行读取应答。每次都传完整配置，相同配置复用上次的策略缓存。这里只演示强化模式。
 
-下面的示例使用「心」的 XutheringWavesUID 4C 暴击或暴击伤害预设，目标为 35 分。
+2.1.4 的默认规则为 `xwuid`。桌面端通过 `rating.xw_config` 生成角色与 COST 对应的档位表。`xwuid.base` 是模板分母，`xwuid.main_cents` 是主属性和固定属性的百分之一分，`xwuid.rows` 按 `stats.json` 的顺序提供 13 个整型档位数组，逐条截断后求和。引擎在计算策略前校验档位和主属性合计。示例 A 依此计 30.14 分。
+
+下面保留「心」的经典 `qq_bot` 4C 暴击或暴击伤害预设，目标为 35 分。它沿用 Echo Studio 的归一化计算，便于复现历史版本。
 
 ```json
 {"config":{"mode":"upgrade","scoring":"qq_bot","weights":[2,1,1.15,0,0,0.11,0,0,0.2,0,0,0.814,0],"main_score":14.75,"max_score":50,"target":35,"costs":[0,1,0,1000]},"echo":[[0,99],[1,174],[7,430],[3,100]]}
@@ -22,7 +24,7 @@
 
 ## 复现
 
-Windows x64 程序已编译，不需要在用户机器安装 Rust 或 Python。以下命令仅供开发者在配置了 Rust 1.96 和 Python 3.10 及以上版本的环境中复现。在 source 目录下执行，构建缓存和临时目录请指向 F 盘。
+本地便携包已编译 Windows x64 程序，无需安装 Rust 或 Python。Git 仓库版可按根目录 README 的步骤编译。以下命令仅供开发者在配置了 Rust 1.96 和 Python 3.10 及以上版本的环境中复现。在 source 目录下执行，构建缓存和临时目录请指向 F 盘。
 
 ```powershell
 cargo build --release --locked
@@ -31,10 +33,10 @@ python -B build_catalog.py
 python -B verify.py
 ```
 
-`build_catalog.py` 会在上一级目录重新生成两份 JSON 文件。`verify.py` 默认检查上一级的成品，可选传入自编译的程序路径。随附版本已经通过上游 24 项测试和本地 10 个 JSONL 样例，含视频中的两组对照、非法档位、重复词条和缓存恢复。已按原版网页的 buildPresetList 核对全部 578 项的角色、变体、评分体系、权重和主词条分。
+`build_catalog.py` 会在上一级目录重新生成两份 JSON 文件。`verify.py` 默认检查上一级的成品，可选传入自编译的程序路径。随附版本已经通过 26 项 Rust 测试和本地 10 个 JSONL 样例，含视频中的两组对照、非法档位、重复词条和缓存恢复。已按原版网页的 buildPresetList 核对全部 578 项的角色、变体、评分体系、权重和主词条分。
 
 ## 来源和许可
 
 - [Echo Studio v3.1.0](https://github.com/2-07665/ww-echo-policy-calculator/tree/v3.1.0) 提供 echo_app、数据包 2026.10.19.1 和评分预设规则。保留其 MIT 许可。
-- [echo-policy 72ec29f](https://github.com/2-07665/echo-policy/tree/72ec29f7346640ba3d660eb9fb48dc82bfa0d9b9) 提供原始求解和资源消耗算法，保留其 MIT 许可。两个 Rust 库的源码未改动。构建清单改成使用随附本地依赖，另加逐行 JSON 接口及数据导出工具。
+- [echo-policy 72ec29f](https://github.com/2-07665/echo-policy/tree/72ec29f7346640ba3d660eb9fb48dc82bfa0d9b9) 提供原始求解和资源消耗算法，保留其 MIT 许可。`echo_policy` 保留原始算法，`echo_app` 增加小维档位计分与校验。构建清单改成使用随附本地依赖，另加逐行 JSON 接口及数据导出工具。
 - XutheringWavesUID 权重快照的 GPL-3.0 许可、数据来源、原始快照与生成脚本位于 `licenses/weights`。Rust 标准库及依赖许可在 `licenses`。各数据来源按其自身许可保留。

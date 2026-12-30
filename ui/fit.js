@@ -69,7 +69,7 @@ function paintFit(){
  openModal('这件适合谁？',`<h3>${esc(a.name||'未命名声骸')}　${p.cost}C · ${esc(prettyMain(p.main))}　${esc(a.set||'合鸣未填写')}</h3>
     <p>${esc(summary(a.rows))}</p>
     ${warnings.length?`<div class="notice caution">${esc(warnings.join('。'))}。</div>`:''}
-    <p>${groups.length} 个角色形态，${count} 套配队。按「配队优先级」统一打分，按各角色最高分排列。点击方案可查看评分副本。</p>
+    <p>${groups.length} 个角色形态，${count} 套配队。按小维单件评分重算，按各角色最高分排列。点击方案可查看评分副本。</p>
     <div class="fit-list">${choices||'<p class="notice">暂未找到符合条件的配队。请先检查名称、主词条与合鸣。过渡配装仍可单独评分。</p>'}</div>`,
     '<button class="btn" data-a="close">返回</button>','compare-dialog');
 }
