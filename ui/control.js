@@ -1,7 +1,7 @@
 'use strict';
 const A={pieces:1,tuners:10,xp:4500,tag:false,ready:false,sonata:'',signature:'',ticket:null,expires:0,timer:null,
   history:[],snapshot:null,spent:[0,0,0],message:'',error:false,revision:0,waiting:false,stopping:false,prev:null,
-  records:new Map(),lastPlan:null};
+  records:new Map(),lastPlan:null,advOpen:false};
 const number=v=>Number(v).toLocaleString('zh-CN');
 function resetLimits(){Object.assign(A,{pieces:1,tuners:10,xp:4500,tag:false,ready:false})}
 const runParams=()=>A.ready
@@ -22,25 +22,35 @@ function invalidate(clear=false){
  if($('#confirmSpend')||$('#confirmTrial'))closeModal();
  if(S.view==='auto'&&!S.running)paintRun();
 }
+function autoSummaryText(){
+ const n=estimateStages();
+ return `最多 ${A.pieces||0} 胚 · ${A.tuners||0} 调谐器 · ${number(A.xp||0)} 经验${n?'（上限 +'+n*5+'）':''} · 目标 ${S.target} 分`;
+}
 function autoFields(){
  const t=team(),matched=isMatch();
- return `<div class="heading-row"><h3>强化对象</h3><button class="link" data-a="details">合鸣与技能 ${icon('chev',14)}</button></div>
+ return `<div class="heading-row"><h3>① 选择强化对象</h3><button class="link" data-a="details">合鸣与技能 ${icon('chev',14)}</button></div>
  <div class="auto-fields">
    <label>槽位<select id="autoSlot">${matched?'':'<option value="" selected disabled>请重新选槽</option>'}${t.slots.map(([k],i)=>option(i,(i===t.lead?'首位':'第 '+(i+1)+' 格')+' · '+k+'C',matched?S.slot:-1)).join('')}</select></label>
    <label>指定主词条<select id="autoMain" ${matched?'':'disabled'}>${matched?t.options[S.slot].map(m=>option(m,prettyMain(m),S.main)).join(''):'<option>请先选槽</option>'}</select></label>
    <label>单一合鸣<select id="sonata" ${matched?'':'disabled'}>${matched?t.slotSets[S.slot].map(name=>option(name,name,A.sonata)).join(''):'<option>请先选槽</option>'}</select></label>
  </div>
- ${solverFields()}
  ${!activeMatch()?`<div class="notice caution">${!matched?'评分页的 '+S.cost+'C · '+esc(prettyMain(S.main))+' 不在这套配装中。请在上方选择强化槽位，原评分草稿会保留。':'该规则不认可所选主词条，请更换主词条或选用「配队优先级」。'}</div>`:''}
- <div class="heading-row limits"><h3>本轮上限</h3><button class="link" data-a="minimal">只试一段</button></div>
- <div class="auto-fields limits-fields">
-  <label>最多胚子<input id="pieces" type="number" min="1" max="100" step="1" value="${A.pieces}"></label>
-  <label>调谐器<input id="tuners" type="number" min="10" max="5000" step="10" value="${A.tuners}"></label>
-  <label>估算经验<input id="xp" type="number" min="4500" max="14300000" step="500" value="${A.xp}"></label>
- </div>
- <div class="cost-tip" id="stageLimit"></div>
- <label class="tick"><input type="checkbox" id="tag" ${A.tag?'checked':''}>策略建议停止投入时标记弃置（Z）</label>
- <p class="auto-note">达标后自动锁定（C）并结束本轮。用量按每段预留，实际经验受材料溢出影响。不会分解或回收声骸。</p>`;
+ <details class="fold-panel auto-fold" id="autoFold" ${A.advOpen||!activeMatch()?'open':''}>
+  <summary><span><b>预算上限与评分规则</b><small id="autoFoldSummary">${esc(autoSummaryText())}</small></span><span class="fold-cue">调整 ${icon('down',12)}</span></summary>
+  <div class="fold-body">
+   ${solverFields()}
+   <div class="heading-row limits"><h3>本轮上限</h3><button class="link" data-a="minimal">重置为只试一段</button></div>
+   <div class="auto-fields limits-fields">
+    <label>最多胚子<input id="pieces" type="number" min="1" max="100" step="1" value="${A.pieces}"></label>
+    <label>调谐器<input id="tuners" type="number" min="10" max="5000" step="10" value="${A.tuners}"></label>
+    <label>估算经验<input id="xp" type="number" min="4500" max="14300000" step="500" value="${A.xp}"></label>
+   </div>
+   <div class="cost-tip" id="stageLimit"></div>
+   <label class="tick"><input type="checkbox" id="tag" ${A.tag?'checked':''}>策略建议停止投入时标记弃置（Z）</label>
+   <p class="auto-note">达标后自动锁定（C）并结束本轮，不会分解或回收声骸。</p>
+  </div>
+ </details>
+ <div class="notice">推荐顺序：保持右侧不勾选 → 点底部「只读检查」核对背包 → 先「只试按一次培养」确认窗口有响应，再考虑正式强化。</div>`;
 }
 function windowReport(state){
  const elevation=v=>v===true?'管理员':v===false?'普通':'未知';
@@ -63,14 +73,13 @@ actions.windowStatus=async()=>{
  }
 };
 function steps(){
- return `<div class="heading-row"><h3>游戏内准备</h3><button class="link" data-a="windowStatus">检测鸣潮窗口 ${icon('chev',14)}</button></div>
+ return `<div class="heading-row"><h3>② 游戏内准备</h3><button class="link" data-a="windowStatus">检测鸣潮窗口 ${icon('chev',14)}</button></div>
  <ol class="steps">
-  <li><b>简中窗口或无边框，16:9</b><span>客户区至少 1280 × 720。可被其他窗口遮住，请保持游戏继续渲染，不能最小化或移动。</span></li>
-  <li><b>先筛选，再选中背包第一格</b><span>五星、未锁、未装备、未标弃，按等级升序置顶。${isMatch()?`筛选 <strong>${esc(A.sonata)} · ${S.cost}C · ${esc(prettyMain(S.main))}</strong> 的 +0 胚子。${S.slot===team().lead?'首位限定「'+esc(team().first)+'」。':S.cost===team().firstCost?'需与首位「'+esc(team().first)+'」不同种。':''}`:'请先选槽，确认要筛选的 COST 和主词条。'}右侧「合鸣效果」需可见。</span></li>
-  <li><b>正式强化前再检查材料</b><span>只用密音筒，清空已选材料，开启「阶段放入」和「强化并调谐」。保留默认 C 锁定、Z 弃置、Esc 返回。</span></li>
+  <li><b>简中 16:9 窗口，保持后台渲染</b><span>客户区 ≥ 1280 × 720，可被遮挡但不要最小化或移动。</span></li>
+  <li><b>背包筛选后点选第一格</b><span>按等级升序筛 <strong>${isMatch()?`${esc(A.sonata)} · ${S.cost}C · ${esc(prettyMain(S.main))}`:'目标槽位'}</strong> 的五星 +0 胚子（未锁/未装/未弃），确保右侧可见「合鸣效果」。${isMatch()&&S.slot===team().lead?'首位限定「'+esc(team().first)+'」。':isMatch()&&S.cost===team().firstCost?'需与首位「'+esc(team().first)+'」不同种。':''}</span></li>
+  <li><b>仅正式强化时需要核对材料</b><span>只用密音筒、清空已选材料，开启「阶段放入」与「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。</span></li>
  </ol>
- <div class="notice caution">只试按「培养」无需勾选下方选项。工坊无法识别材料种类，自动操作有材料损耗和账号风险。</div>
- <div class="ready-box"><label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>准备正式强化，已核对筛选、材料和快捷键并了解风险</label></div>`;
+ <div class="ready-box"><label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>准备正式强化（勾选才允许消耗材料；仅试按「培养」无需勾选）</label></div>`;
 }
 const autoMode=()=>S.running?'running':A.error?'error':A.ready?'armed':'readonly';
 const autoModeLabel=m=>({readonly:'只读安全 · 零消耗',armed:'消耗授权已开启',running:A.trial?'试按运行中':'后台运行中',error:'已安全停机'})[m];
@@ -93,6 +102,7 @@ views.auto=()=>{
  <section class="panel log-panel" id="timeline"></section>
  </div>`;
  if(locked)$$('.plan-banner button').forEach(b=>b.disabled=true);
+ $('#autoFold>summary')?.addEventListener('click',()=>{A.advOpen=!$('#autoFold').open});
  paintRun();paintHistory();
 };
 function estimateStages(){
@@ -110,7 +120,8 @@ function paintRun(){
  el.dataset.mode=mode;
  const pill=$('#autoModePill');if(pill)pill.innerHTML='<i></i>'+autoModeLabel(mode);
  let n=estimateStages();
- $('#stageLimit').textContent=n?'若首件一直建议继续，预算最多到 +'+n*5+'。三项上限先到先停。':'至少需要 10 个调谐器和 4,500 经验。';
+ const lim=$('#stageLimit');if(lim)lim.textContent=n?'若首件一直建议继续，预算最多到 +'+n*5+'。三项上限先到先停。':'至少需要 10 个调谐器和 4,500 经验。';
+ const sum=$('#autoFoldSummary');if(sum)sum.textContent=autoSummaryText();
  const label=S.running?(A.stopping?'正在停止':A.trial?'正在试按培养入口':'正在后台运行'):A.waiting?'正在只读检查':checked?(checked.openOnly?'背包已核对 · 仅试按':'背包已核对 · 待确认消耗'):A.error?'已停止':A.message?'本轮状态':A.ready?'等待检查 · 正式强化模式':'等待只读检查';
  let status=checked?`${checked.name} · ${checked.set} · ${checked.cost}C ${prettyMain(checked.main)}　${checked.info}`:A.message||
   (A.waiting?'连续检查两次背包画面，不发送输入。':A.ready?'核对通过后仍需二次确认消耗。游戏无响应时将自动停止。':'只读检查后可试按一次「培养」。未授权消耗，不会接管鼠标。');

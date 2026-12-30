@@ -20,6 +20,7 @@ async function checkFrame(name){
  expect(imgs.every(x=>x.naturalWidth>0),'图像资源 '+imgs.filter(x=>!x.naturalWidth).map(x=>x.src).join(','));
 }
 function cleanView(){
+ if(typeof stopTour==='function')stopTour(false);
  if($('#modal').open)closeModal();
  clearTimeout(toastId);$('#toast').className='';$('#toast').innerHTML='';
 }
@@ -40,6 +41,19 @@ function fakeItems(){
 }
 async function testFlow(name){
  cleanView();
+ if(name==='verify'&&typeof startTour==='function'){
+   startTour(0);
+   for(let i=0;i<tourSteps.length;i++){
+     await pause(90);
+     const card=$('#tourCard'),spot=$('#tourSpot');
+     expect(!!card&&!!spot,'引导卡片显示 '+i);
+     const cr=card.getBoundingClientRect();
+     expect(cr.left>=0&&cr.top>=0&&cr.right<=innerWidth+2&&cr.bottom<=innerHeight+2,'引导卡片超出可视区 '+i);
+     if(i<tourSteps.length-1)actions.tourNext();
+   }
+   actions.tourFinish();
+   expect(!$('#tourLayer'),'引导正常关闭');
+ }
  if(name==='overview'||name==='verify'){
    if(name==='overview'&&D.test){
      if(!D.prefs.plan)expect(S.role==='1213'&&team().set==='逆光跃彩之约×5','空库首次打开为安娜逆光队');

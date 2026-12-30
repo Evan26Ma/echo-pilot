@@ -15,13 +15,12 @@ function libraryCard(r){
      <div class="cut"><b title="${esc(a.name)}">${esc(a.name||c.name+'的声骸')}</b><small>${esc(c.name)} · ${esc(t.name)}</small></div>
      <div class="record-score">${scoreHtml}</div></div>
    <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>
+       ${a.score!=null?`<em class="raw-tag">原分 ${fmt(a.score)}</em>`:''}
        ${warn?`<i class="caution-text" title="${esc(warn)}">${icon('info',14)}</i>`:''}</div>
    <div class="stat-chips">${a.rows.length?a.rows.map(([i,v])=>`<span class="${i<2?'crit':i===8?'eff':''}">${statName(i)} <b>${val(i,v)}</b></span>`).join(''):'<span>未录入副词条，暂不能重评</span>'}</div>
    <div class="record-score list-score">${scoreHtml}</div>
-   <div class="record-compare"><span title="${esc(a.source)}">${esc(a.source)}</span>
-    <span>${a.score!=null?'外部原分 '+fmt(a.score)+' · ':''}${esc(schemeName(p))}</span></div>
    ${a.note?`<p class="record-note" title="${esc(a.note)}">${esc(a.note)}</p>`:''}
-   <footer><small>${esc(hdate(r.created))}</small>
+   <footer title="${esc(a.source+' · '+schemeName(p))}"><small>${esc(hdate(r.created))}</small>
     ${a.rows.length?`<button class="icon-btn" data-a="suitable" data-v="${uid}" title="这件适合谁？" aria-label="查询适用角色">${icon('guide',15)}</button>`:''}
     <button class="link" data-a="rescore" data-v="${uid}" title="按当前角色与配队试算，原记录保留">换角色重评</button>
     <button class="icon-btn" data-a="edit" data-v="${uid}" title="查看或编辑">${icon('pen',15)}</button>

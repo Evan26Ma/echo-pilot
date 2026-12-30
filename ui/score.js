@@ -1,7 +1,7 @@
 'use strict';
 const blankItem=()=>({name:'',set:'',rows:[],score:null,role:'',note:'',warnings:[],source:'手动录入'});
 const J={item:blankItem(),uid:'',batch:[],batchIndex:-1,result:null,error:'',version:0,calcTimer:null,loading:false,
-  text:'',tested:false,planKey:'',rawImage:'',pending:false,refScore:null,saved:false};
+  text:'',tested:false,planKey:'',rawImage:'',pending:false,refScore:null,saved:false,metaOpen:false,solverOpen:false};
 const decisionText={upgrade:'继续强化',keep:'达标保留',abandon:'停止投入',review:'先核对词条'};
 const teamOptions=()=>teams().map((t,i)=>option(i,t.name,S.team)).join('');
 const mainOptions=(p=plan())=>{
@@ -41,10 +41,18 @@ function statSelector(ix){
 }
 function itemInfo(){
  const item=J.item;
- return `<div class="record-fields"><label>声骸名称<input id="echoName" list="echoNames" autocomplete="off" maxlength="48" placeholder="选填，如 ${esc(team().first||'角')}" value="${esc(item.name)}"></label>
- <label>实际合鸣<select id="echoSet">${option('','未填写套装',item.set)}${item.set&&!sets[item.set]?option(item.set,item.set,item.set):''}
- ${[...Object.keys(sets)].sort((a,b)=>Number(team().parts.some(p=>p.name===b))-Number(team().parts.some(p=>p.name===a))).map(k=>option(k,k+(team().parts.some(p=>p.name===k)?' · 推荐':''),item.set)).join('')}</select></label>
- <label>外部原分<input type="number" step="0.01" min="0" max="10000" id="original" placeholder="选填" value="${esc(item.score)}"></label></div>`;
+ const summaryParts=[item.name,item.set,item.score!=null?'原分 '+fmt(item.score):'',item.note?'含备注':''].filter(Boolean);
+ const shouldOpen=J.metaOpen||J.pending||!!reviewMessage(item);
+ return `<details class="fold-panel meta-fold" id="metaFold" ${shouldOpen?'open':''}>
+   <summary><span><b>声骸名称与套装</b><small>${esc(summaryParts.length?summaryParts.join(' · '):'选填，保存或挑五件时可补充')}</small></span><span class="fold-cue">展开 ${icon('down',12)}</span></summary>
+   <div class="fold-body">
+     <div class="record-fields"><label>声骸名称<input id="echoName" list="echoNames" autocomplete="off" maxlength="48" placeholder="选填，如 ${esc(team().first||'角')}" value="${esc(item.name)}"></label>
+     <label>实际合鸣<select id="echoSet">${option('','未填写套装',item.set)}${item.set&&!sets[item.set]?option(item.set,item.set,item.set):''}
+     ${[...Object.keys(sets)].sort((a,b)=>Number(team().parts.some(p=>p.name===b))-Number(team().parts.some(p=>p.name===a))).map(k=>option(k,k+(team().parts.some(p=>p.name===k)?' · 推荐':''),item.set)).join('')}</select></label>
+     <label>外部原分<input type="number" step="0.01" min="0" max="10000" id="original" placeholder="选填" value="${esc(item.score)}"></label></div>
+     <label class="remark-field">备注（可选）<input id="remark" type="text" maxlength="120" value="${esc(item.note)}" placeholder="记录来源、保留理由等"></label>
+   </div>
+ </details>`;
 }
 const reviewMessage=(item,p=plan())=>{
  const t=D.plans[p.role].teams[p.team];
@@ -87,32 +95,39 @@ views.score=()=>{
     flash('已按新角色创建评分副本，原记录保留');
   }
   J.parked=null;
+  const visibleRows=Array.from({length:Math.min(5,J.item.rows.length+1)},(_,i)=>i);
+  const model=selectedModel();
   $('#main').innerHTML=`<div class="wrap">
     <div class="section-head"><div><h2>声骸评分</h2>${J.uid?'<small>正在编辑库中声骸</small>':''}</div>
       <div class="action-row"><button class="link" data-a="demo">视频示例</button>
-      <button class="btn" data-a="capture">${icon('scan')}读取鸣潮窗口</button>
-      <button class="btn" data-a="photo">${icon('pic')}导入截图</button>
-      <button class="btn prime" data-a="import">${icon('import')}小维 / JSON 导入</button></div></div>
+      <button class="btn" data-a="capture">${icon('scan',15)}读取鸣潮窗口</button>
+      <button class="btn" data-a="photo">${icon('pic',15)}导入截图</button>
+      <button class="btn prime" data-a="import">${icon('import',15)}小维 / JSON 导入</button></div></div>
     ${batchBar()}
     <section class="panel meta-panel" style="--el:${elements[role().element]}">${primaryBox()}</section>
     <button class="score-brief" id="brief" data-a="jumpScore"></button>
     <div class="score-grid">
       <section class="panel editor">
         <div class="row"><h3>副词条 <em>${J.item.rows.length} / 5</em></h3><button class="link" data-a="clear">${icon('plus',14)}新建声骸</button></div>
-        <div class="stat-table">${[0,1,2,3,4].map(statSelector).join('')}</div>
+        <div class="stat-table">${visibleRows.map(statSelector).join('')}</div>
+        ${!J.item.rows.length?'<div class="quick-paste-hint">'+icon('pic',15)+'<span>懒得手选？直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴游戏截图，或点上方「读取鸣潮窗口」自动填表。</span></div>':''}
         ${itemInfo()}
         <div id="review">${reviewBox()}</div>
-        <div class="save-row"><input id="remark" type="text" maxlength="120" value="${esc(J.item.note)}" placeholder="备注（可选）">
-        <button class="btn" id="saveBtn" data-a="save">${icon('library')}${J.uid?'保存修改':'保存到声骸库'}</button></div>
+        <div class="save-row"><button class="btn" id="saveBtn" data-a="save">${icon('library',15)}${J.uid?'保存修改':'保存到声骸库'}</button></div>
       </section>
       <section class="panel analysis">
         <div class="row"><h3>强化判断</h3><small>Echo Studio</small></div>
-        ${solverFields()}
         <div id="result"></div>
+        <details class="fold-panel solver-fold" id="solverFold" ${J.solverOpen?'open':''}>
+          <summary><span><b>评分与策略</b><small id="solverSummary">${esc(model.title.split(' · ')[0])} · 目标 ${S.target} 分 · ${esc(objectives[S.objective])}</small></span><span class="fold-cue">调整 ${icon('down',12)}</span></summary>
+          <div class="fold-body">${solverFields()}</div>
+        </details>
       </section>
     </div>
-    <div class="page-note">${icon('info',15)}分数按满级主词条和已开出的副词条估算。支持直接粘贴截图，图像仅在本机识别。</div>
+    <div class="page-note">${icon('info',14)}分数按满级主词条和已开出的副词条估算。支持直接粘贴截图，图像仅在本机识别。</div>
   </div>`;
+  $('#metaFold>summary')?.addEventListener('click',()=>{J.metaOpen=!$('#metaFold').open});
+  $('#solverFold>summary')?.addEventListener('click',()=>{J.solverOpen=!$('#solverFold').open});
   queueScore();
 };
 function alignScore(){
@@ -150,6 +165,7 @@ changes.target=el=>{
  const v=Number(el.value);
  if(!Number.isFinite(v)||v<=0||v>selectedModel().value){el.value=S.target;return flash('目标分应大于 0 且不超过本规则满分',true)}
  S.target=Math.round(v*100)/100||.01;el.value=S.target;remember();
+ const ss=$('#solverSummary');if(ss)ss.textContent=`${selectedModel().title.split(' · ')[0]} · 目标 ${S.target} 分 · ${objectives[S.objective]}`;
  if(S.view==='auto'){invalidate();return}
  J.saved=false;queueScore();
 };
@@ -229,10 +245,10 @@ function paintResult(){
  }
  if(J.loading){box.innerHTML='<div class="empty"><i class="spinner"></i>正在计算评分和达标概率…</div>';return}
  if(!r){
-   box.innerHTML=`<div class="empty"><div class="echo-symbol">${icon('score',36)}</div>
+   box.innerHTML=`<div class="empty"><div class="echo-symbol">${icon('score',34)}</div>
      <h3>${J.error?'暂时无法计算':J.item.rows.length?'请选择词条的实际档位':raw==null?'这件声骸值得继续吗？':'外部单件原分 '+fmt(raw)}</h3>
-     <p>${J.error?esc(J.error):J.item.rows.length?'补齐每条数值后自动评分。':raw==null?'按开出顺序填写副词条，或从评分卡、游戏截图导入。':'缺少副词条，仅保留外部分数。补齐数据后可重评。'}</p>
-     ${!J.item.rows.length&&raw==null?'<button class="btn" data-a="blank">计算零级胚子成本</button>':''}
+     <p>${J.error?esc(J.error):J.item.rows.length?'补齐每条数值后自动评分。':raw==null?'在左侧按顺序填副词条，或直接贴截图导入，这里立刻给出强化裁决。':'缺少副词条，仅保留外部分数。补齐数据后可重评。'}</p>
+     ${!J.item.rows.length&&raw==null?'<div class="empty-actions"><button class="btn" data-a="blank">计算零级胚子成本</button><button class="btn subtle" data-a="demo">看示例演示</button></div>':''}
      <span class="muted">${esc(team().name)}　·　${esc(team().sub)}</span></div>`;
    return;
  }

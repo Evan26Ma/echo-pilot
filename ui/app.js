@@ -38,6 +38,7 @@ const paths={
  bars:'M4 19v-5m5 5V8m6 11V4m5 15v-8',spark:'M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2',
  stop:'M5 5h14v14H5z',undo:'M9 4L3 10l6 6M3 10h11a6 6 0 0 1 0 12',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M4 6h16M4 12h16M4 18h16',
+ compass:'M12 21a9 9 0 1 1 .01 0M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z',
  冷凝:'M12 2v20M4 7l16 10M4 17L20 7M9 4l3 3 3-3M9 20l3-3 3 3',
  热熔:'M12 2c2 6-4 6-4 10-2-1-2-2-2-3-6 15 16 17 13 4-1-4-3-7-7-11zM12 13q-5 5 0 8 5-3 0-8',
  导电:'M14 2L4 14h7l-1 8 10-13h-7z',
@@ -143,7 +144,7 @@ function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slo
 function drawHeader(){
   $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.1</span></div></div>
     <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
-    <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':'<span class="online"><i></i>本地引擎</span>'}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
+    <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':`<button data-a="tour" class="tour-btn" title="手把手带你走一遍主流程">${icon('compass',14)}<span>新手引导</span></button><span class="online"><i></i>本地引擎</span>`}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
 function show(view=S.view){
   if(S.running&&view!=='auto')return flash('结束当前强化后再切换页面，按 F8 可停止',true);
@@ -284,5 +285,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
     $('#app').innerHTML='<header id="bar"></header><main id="main"></main>';show('guide');
     if(D.notice)flash(D.notice,true,'',8000);
     window.pilotReady=true;
+    if(!D.test&&!tourStoreGet())setTimeout(()=>{if(!S.running&&!$('#modal').open)startTour(0)},450);
   }catch(e){$('#app').innerHTML='<div class="startup">载入失败　'+esc(errorText(e))+'</div>';issues.push(errorText(e))}
 });
