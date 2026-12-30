@@ -53,6 +53,6 @@ if($verify.ExitCode -ne 0){
   throw "Desktop check exited $($verify.ExitCode)"
 }
 $results=@(Get-Content -LiteralPath $log|Select-Object -Skip $prior)
-$expected=if($Guide -or $Profile){5}else{17}
+$expected=if($Guide -or $Profile){5}else{18}
 if($results.Count -ne $expected){throw "Expected $expected fresh screen checks, got $($results.Count)"}
 $results | ForEach-Object {($_ -split ' ')[0]+' OK'}

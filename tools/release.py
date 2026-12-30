@@ -14,8 +14,8 @@ ASSETS = ('art', 'capture', 'data', 'engine', 'examples', 'licenses', 'model', '
 DOCS = ('VERSION', '使用说明.txt', 'README.md', 'NOTICE.md', 'IMPORTS.md')
 EXE = ('EchoPilot.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll')
 SRC = ('backend', 'core', 'imports', 'loadout', 'plans', 'rating', 'reader', 'session', 'vault', 'window_io',
-       'test_backend', 'test_imports', 'test_session', 'test_window_flow', 'test_window_native')
-SHOTS = ('overview','lookup','team','score','import','library','pick','fit','faces','automation')
+       'test_anna', 'test_backend', 'test_imports', 'test_session', 'test_window_flow', 'test_window_native')
+SHOTS = ('overview','lookup','team','practice','score','import','library','pick','fit','faces','automation')
 EXCLUDE = {'.git','.venv','__pycache__','user','diagnostics','node_modules','target','build','dist','exports',
            'test-error.txt','thumbs.db','desktop.ini','.ds_store'}
 BLOCK = {'.tmp','.pyc','.pyo','.bak','.jsonl','.log','.db','.key','.pfx','.pem','.env'}

@@ -146,6 +146,47 @@ actions.export=async()=>{
 
 
 let queryRun=0;
+let practiceData=null;
+actions.practice=async()=>{
+ if(S.role!=='1213'||S.team!==0||S.running)return;
+ openModal('安娜 · 样例试配','<div class="loadingline" id="practiceLoad"><i class="spinner"></i>从七件样例中挑选五件…</div>');
+ const pending=$('#practiceLoad');
+ try{
+   const data=await send('practice');
+   if(!pending.isConnected)return;
+   practiceData=data;paintPractice(0);
+ }catch(e){
+   if(pending.isConnected)openModal('样例暂不可用','<p>'+esc(errorText(e))+'</p>');
+ }
+};
+actions.practiceTab=b=>paintPractice(+b.dataset.v);
+function paintPractice(index){
+ const {cards,plans}=practiceData,r=plans[index],base=plans[0];
+ const chosen=new Set(base.picks.map(x=>x.uid));
+ const opts=plans.map((s,i)=>`<button data-a="practiceTab" data-v="${i}" aria-pressed="${i===index}">${s.erMin?'至少 '+s.erMin+'%':'不限效率'}</button>`).join('');
+ const pieces=r.picks.map(pick=>{
+   const {item,plan:p}=cards.find(c=>c.uid===pick.uid),changed=!chosen.has(pick.uid);
+   return `<div class="practice-row${changed?' changed':''}">
+    ${costBadge(p.cost)}<div><b>${esc(item.name)} <span>· ${esc(prettyMain(p.main))}</span></b>
+      <small>${esc(summary(item.rows))}</small></div>
+    <div>${changed?'<span>已替换</span>':''}<strong>${fmt(pick.score)}</strong></div>
+   </div>`;
+ }).join('');
+ const loss=fmt(base.total-r.total);
+ const note=r.erMissing>0?`还差 ${r.erMissing}%。这七件里，逆光五件套最多能补 ${r.stats['共鸣效率']}% 共鸣效率。`:
+   index===0?'两件莳植熊蜂只能用一件。试试把效率下限调到 20%，看看哪一件会换掉。':
+   `换上带共鸣效率的莳植熊蜂，多补 ${r.stats['共鸣效率']-base.stats['共鸣效率']}% 效率，五件总分降低 ${loss} 分。`;
+ openModal('安娜 · 逆光跃彩之约 ×5',`<section class="practice">
+   <div class="row practice-control"><b>声骸需要补的共鸣效率</b><div class="modes">${opts}</div></div>
+   <div class="practice-metrics"><span>配队总分 <b>${fmt(r.total)}</b> / 250</span>
+   <span>共鸣效率 <b>+${r.stats['共鸣效率']}%</b></span>
+   <span>暴击 <b>+${r.stats['暴击']}%</b></span><span>暴击伤害 <b>+${r.stats['暴击伤害']}%</b></span></div>
+   <div class="notice ${r.erMissing>0?'caution':''}" role="status">${esc(note)}</div>
+   <div class="practice-list">${pieces}</div>
+   <small>7 件模拟样例中，噼啪啪不属于逆光套。按配队优先级统一评分，只统计声骸属性。试配不写入声骸库，也不操作游戏。</small>
+   </section>`,'<button class="btn" data-a="close">返回角色配装</button>','compare-dialog');
+ if(index!==0||document.activeElement===document.body)$('#modal [aria-pressed="true"]')?.focus({preventScroll:true});
+}
 actions.compare=async()=>{
  const src=plan(),list=D.library.filter(c=>c.plan.cost===src.cost&&c.plan.main===src.main&&c.item.rows.length);
  if(!list.length)return openModal('同槽对比',`<p>库里暂时没有含副词条的 ${src.cost}C · ${esc(prettyMain(src.main))}。选择其他槽位或先导入声骸。</p>`);

@@ -1,5 +1,5 @@
 """Live WGC/Win32 integration test, targeting the process's private test windows only.
-The first frame uses a public bag fixture. Remaining frames are text-only test charts.
+Use local label charts and, optionally, a public bag fixture.
 No client, desktop capture, foreground input, or user library is used.
 """
 from pathlib import Path
@@ -19,14 +19,14 @@ import window_io as io
 
 FONT=Path(os.environ['WINDIR'])/'Fonts/msyh.ttc'
 
-def chart(kind):
+def chart(kind,name=ECHO):
     """Only isolated labels and marks for the OCR regions, no game artwork."""
     im=Image.new('RGB',(1920,1080),'#151a20')
     draw=ImageDraw.Draw(im)
     def label(x,y,s,sz=24):
         draw.text((x,y),s,font=ImageFont.truetype(str(FONT),sz),fill='white',anchor='lm')
     label(114,70,'声骸强化',25)
-    label(210,160,ECHO,29)
+    label(210,160,name,29)
     label(210,214,{0:'+0',1:'+0  +5',2:'+5',3:'+0  +10'}[kind],22)
     label(255,273,'攻击')
     label(255,316,'生命')
@@ -45,13 +45,15 @@ def chart(kind):
     return im
 
 class Labels(Pair):
-    def __init__(self):
+    def __init__(self,name=ECHO,bag=None):
         super().__init__()
         self.index=-1
         self.errors=[]
-        self.charts={n:ImageWin.Dib(chart(n)) for n in range(4)}
-        with Image.open(FIX/'echo_enhance.png') as src:
-            self.charts[-1]=ImageWin.Dib(canonical(src))
+        self.charts={n:ImageWin.Dib(chart(n,name)) for n in range(4)}
+        if bag is None:
+            with Image.open(FIX/'echo_enhance.png') as src:
+                bag=canonical(src)
+        self.charts[-1]=ImageWin.Dib(bag)
     def _proc(self,h,msg,wp,lp):
         if msg==con.WM_PAINT and self.handles and h==self.handles[0]:
             dc,state=gui.BeginPaint(h)
@@ -69,19 +71,27 @@ class Labels(Pair):
         if msg==con.WM_KEYUP and wp!=27:self.errors.append(wp)
         return super()._proc(h,msg,wp,lp)
 
-@unittest.skipUnless((FIX/'echo_enhance.png').is_file() and FONT.is_file(),'需要公开背包样图与微软雅黑')
+@unittest.skipUnless(FONT.is_file(),'需要微软雅黑')
 class TestBoundWorkflow(unittest.TestCase):
+    def test_anna_window(self):
+        from test_anna import SONATA,labels
+        self.exercise('1213','莳植熊蜂',SONATA,labels('bag','莳植熊蜂',1,'攻击'))
+
+    @unittest.skipUnless((FIX/'echo_enhance.png').is_file(),'需要公开背包样图')
     def test_bound_workflow(self):
+        self.exercise('1210',ECHO,SET)
+
+    def exercise(self,role,name,sonata,bag=None):
         io.dpi()
-        pre=dict(plan=dict(role='1210',team=0,slot=3,cost=1,main='攻击',target=35,scheme='xw',objective='tuner'),
-                 sonata=SET,pieces=1,tuners=10,xp=4500,ready=True,tag=False)
+        pre=dict(plan=dict(role=role,team=0,slot=3,cost=1,main='攻击',target=35,scheme='xw',objective='tuner'),
+                 sonata=sonata,pieces=1,tuners=10,xp=4500,ready=True,tag=False)
         def only_test_windows():
             original=io._identity(pair.handles[0])
             if original.pid!=os.getpid() or original.cls!=_CLASS or original.title!=_TITLE:raise AssertionError('private test target missing')
             return original
         folder=ROOT/'diagnostics'
         folder.mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=folder) as tmp, Labels() as pair, patch.multiple(io,
+        with tempfile.TemporaryDirectory(dir=folder) as tmp, Labels(name,bag) as pair, patch.multiple(io,
                 _GAME_CLASS=_CLASS,_TITLES=(_TITLE,),_PROGRAMS=(os.path.basename(api.GetModuleFileName(0)).lower(),),_find=only_test_windows):
             h=pair.handles[0]
             gui.SetWindowPos(h,con.HWND_BOTTOM,api.GetSystemMetrics(con.SM_XVIRTUALSCREEN)-1918,0,1920,1080,
@@ -89,11 +99,18 @@ class TestBoundWorkflow(unittest.TestCase):
             output=[]
             app=App(Path(tmp),output.append)
             try:
-                read=app.handle('preflight',pre)
-                self.assertEqual((read['name'],read['cost'],read['set']),(ECHO,1,SET))
+                item,=app.handle('capture',{})['items']
+                self.assertEqual((item['name'],item['main'],item['set'],item['rows']),(name,'攻击',sonata,()))
+                scope=dict(plan=pre['plan'],sonata=sonata,openOnly=True)
+                read=app.handle('preflight',scope)
+                self.assertEqual((read['name'],read['cost'],read['set']),(name,1,sonata))
+                self.assertEqual((read['pieces'],read['tuners'],read['xp']),(0,0,0))
+                with self.assertRaisesRegex(Stop,'试按'):
+                    app.handle('start',dict(token=read['token'],spend=True))
+                read=app.handle('preflight',scope)
                 self.assertFalse(pair.events)
                 trial=dict(token=read['token'],openOnly=True)
-                self.assertEqual(app.handle('tryInput',trial)['name'],ECHO)
+                self.assertEqual(app.handle('tryInput',trial)['name'],name)
                 with self.assertRaises(Stop):app.handle('tryInput',trial)
                 self.assertEqual([e[1] for e in pair.events],list(_EVENTS[:3]))
                 self.assertEqual(pair.index,0)
@@ -107,7 +124,7 @@ class TestBoundWorkflow(unittest.TestCase):
                 self.assertEqual(sum(e[1]==con.WM_LBUTTONUP for e in pair.events),4)
                 self.assertTrue(all(e[0]==h and e[4] not in pair.handles for e in pair.events))
                 self.assertEqual([e['rows'] for e in output if 'rows' in e],[((0,99),)])
-                self.assertEqual([(e['name'],e['sonata']) for e in output if 'rows' in e],[(ECHO,SET)])
+                self.assertEqual([(e['name'],e['sonata']) for e in output if 'rows' in e],[(name,sonata)])
                 self.assertEqual((output[-1]['pieces'],output[-1]['tuners'],output[-1]['xp']),(1,10,4500))
                 print('WGC + OCR + original solver + budget OK. One navigation-only trial, one simulated +5, no decoy input.')
             finally:app.free()

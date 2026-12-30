@@ -156,8 +156,15 @@ def _bag_data(r, im, strict=False):
     if strict:
         _bag_pristine(im)
         check(name and main and cost, '背包声骸名称、COST 或主词条不清晰，未进入强化')
-        check(r.text(im, (1785, 208, 1825, 237), .90) == str(cost),
-              'COST 的两处读数不一致，已停止')
+        digit = r.text(im, (1785, 208, 1825, 237), .90)
+        if not digit:
+            # A narrow "1" can be low confidence with the compact crop. Require
+            # two high-confidence reads with more vertical space. A conflicting
+            # reliable read never gets replaced. The flat main is checked below.
+            a = r.text(im, (1789, 205, 1821, 239), .97)
+            b = r.text(im, (1786, 206, 1826, 240), .97)
+            digit = a if a == b else ''
+        check(digit == str(cost), 'COST 的两处读数不一致，已停止')
         check(_flat_cost(r.text(im, (1378, 468, 1610, 510), .91),
                          r.text(im, (1750, 468, 1830, 510), .91), 0) == cost,
               'COST 与五星零级固定属性不符，已停止')
@@ -265,7 +272,8 @@ class Session:
         check(self.r.bag(im), '请在背包的声骸页筛选，并选中首个五星零级胚子')
         order = self.r.text(im, (285, 961, 580, 1012))
         # One-piece trials never advance, re-sort or touch any other inventory cell.
-        check('等级' in order or (self.b and self.b.pieces==1 and order=='获得时间顺序'),
+        single = self.b is None or self.b.pieces == 1
+        check('等级' in order or (single and order=='获得时间顺序'),
               '请按等级升序排列，让零级声骸排在最前')
         return order
 
@@ -289,6 +297,11 @@ class Session:
         sonata = _bag_sonata(self.r, im)
         check(sonata, '未读出背包右侧「合鸣效果」下的套装名称，未进入培养')
         check(not self.sets or sonata in self.sets, f'实际套装为{sonata}，与所选方案不符，已停止')
+        # The catalog can veto a contradiction, never supply a missing screen value.
+        catalog = _echo_index()
+        known = catalog.get(name) or catalog.get(name.removeprefix('异相·'))
+        if known and known.get('sets'):
+            check(sonata in known['sets'], f'图鉴中的{name}与画面合鸣{sonata}不符，请手动核对')
         check(not self.sonata or sonata == self.sonata, f'实际套装已从{self.sonata}变为{sonata}，已停止')
         return name, cost, main, sonata
 
@@ -302,15 +315,18 @@ class Session:
                     limits=limits, at=time.monotonic(), unused=True)
 
     def _consume(self, ticket):
-        check(self.w.armed and self.b is not None and self.s is not None, '自动强化尚未授权或未设置预算')
+        check(self.w.armed, '只读检查不能发送输入')
+        if not self.w.navigation_only:
+            check(self.b is not None and self.s is not None, '自动强化尚未授权或未设置预算')
         check(isinstance(ticket, dict) and ticket.pop('unused', None) is True,
               '请先检查背包，本次凭据只可使用一次')
         check(ticket.get('binding') == self.w.binding(), '鸣潮进程或窗口已改变，请重新检查背包')
         check(0 <= time.monotonic()-ticket.get('at', 0) < _LIMIT, '检查已过期，请重新检查背包')
         limits = self._options()
-        check(ticket.get('limits') == limits, '预算或标记选项已改变，请重新检查背包')
+        check('limits' in ticket and ticket['limits'] == limits, '预算或标记选项已改变，请重新检查背包')
         check(tuple(ticket.get('sets') or ()) == self.sets, '套装筛选方案已改变，请重新检查背包')
-        check(self.b.count == self.b.spent == self.b.used == 0, '本轮预算已使用，请重新检查背包')
+        if self.b is not None:
+            check(self.b.count == self.b.spent == self.b.used == 0, '本轮预算已使用，请重新检查背包')
         self._match(ticket.get('name'), ticket.get('cost'), ticket.get('main'))
         self.name = ticket['name']
         self.sonata = ticket.get('set', '')
@@ -342,7 +358,8 @@ class Session:
         self.w.wait(.50)
         rows, state = self.stable(self.inspect)
         check(not rows and state == (False, False), '首件不是未锁定、未标弃的零级胚子，未投材料')
-        self.log(f'已核验 {self.name} · {self.sonata} · {self.cost}C {self.main}　{self.b}')
+        detail = str(self.b) if self.b is not None else '只试按培养，未授权消耗'
+        self.log(f'已核验 {self.name} · {self.sonata} · {self.cost}C {self.main}　{detail}')
 
     def inspect(self, im):
         check(self.r.header(im), '未进入声骸强化页，游戏可能不接收后台操作，已停止')
@@ -357,7 +374,8 @@ class Session:
         check(self.w.navigation_only,'试按必须使用仅入口权限')
         self._consume(ticket)
         self.select(ticket)
-        check(self.b.used == self.b.count == self.b.spent == 0, '试按预算异常')
+        if self.b is not None:
+            check(self.b.used == self.b.count == self.b.spent == 0, '试按预算异常')
         return self.name
 
     def require(self, im, rows):

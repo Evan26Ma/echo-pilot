@@ -15,6 +15,7 @@ import win32api as api
 import win32con as con
 import win32gui as gui
 import win32process as proc
+import win32security as security
 
 from core import ROOT, Stop, check
 
@@ -233,6 +234,22 @@ def _f8():
     return bool(api.GetAsyncKeyState(con.VK_F8) & 0x8000)
 
 
+def _elevated(pid):
+    """Query the elevation flag only. Unknown is distinct from a standard token."""
+    try:
+        process = api.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        try:
+            token = security.OpenProcessToken(process, 0x0008)  # TOKEN_QUERY
+            try:
+                return bool(security.GetTokenInformation(token, security.TokenElevation))
+            finally:
+                token.Close()
+        finally:
+            process.Close()
+    except (OSError, api.error):
+        return None
+
+
 class Window:
     """Scoped capture and strictly targeted messages. Always use as a context manager."""
     def __init__(self, armed, stop, *, navigation_only=False):
@@ -273,6 +290,19 @@ class Window:
     def info(self):
         l, t, r, b = self.rect
         return f'{self._id.title} · {r-l}×{b-t} · Windows 窗口捕获（WGC）'
+
+    def status(self):
+        """Inspect the verified window without starting WGC or requesting any input."""
+        self.guard()
+        l, t, r, b = self.rect
+        game, pilot = _elevated(self.pid), _elevated(os.getpid())
+        try:
+            front = gui.GetForegroundWindow()
+            background = (proc.GetWindowThreadProcessId(front)[1] != self.pid) if front else None
+        except gui.error:
+            background = None
+        self.guard()
+        return dict(width=r-l, height=b-t, background=background, game=game, pilot=pilot)
 
     def binding(self):
         return (self.h, self.pid, self._id.started, self._id.tid, self.rect)
@@ -326,8 +356,11 @@ class Window:
         check(self.armed, '只读预览禁止发送输入')
         self.guard()
         check(self.h and self._id.hwnd == self.h, '目标窗口不匹配')
+        ct.set_last_error(0)
         if not _post(self.h, msg, wparam, lparam):
             code = ct.get_last_error()
+            if code == 5:
+                raise Stop('Windows 访问被拒绝（5）。游戏与工坊权限可能不同，已停止。可继续只读评分，不会切前台或重试')
             raise Stop(f'游戏未接收后台窗口消息（{code}），已停止。不会切前台或重试')
 
     def click(self, x, y):

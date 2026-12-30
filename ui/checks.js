@@ -42,6 +42,7 @@ async function testFlow(name){
  cleanView();
  if(name==='overview'||name==='verify'){
    if(name==='overview'&&D.test){
+     if(!D.prefs.plan)expect(S.role==='1213'&&team().set==='逆光跃彩之约×5','空库首次打开为安娜逆光队');
      for(const c of D.library)await send('delete',{uid:c.uid});
      D.library=[];
    }
@@ -54,8 +55,29 @@ async function testFlow(name){
    $('.face').click();$$('.modes button')[1].click();
    expect(S.role==='1505'&&team().firstCost===3&&S.cost===3,'3C 首位');
  }else if(name==='team'){
-   S.q='';setRole('1213');setTeam(1);show('guide');
+   S.q='';show('guide');
+   $('#query').value='anna';$('#query').dispatchEvent(new Event('input',{bubbles:true}));
+   expect($$('.face').length===1&&$('.face').dataset.v==='1213'&&$('.face img'),'拼音定位安娜头像');
+   $('.face').click();$$('.modes button')[1].click();
    expect(team().set.includes('血棘权欲之路'),'安娜配队切换');
+   $$('.modes button')[0].click();
+   expect(team().set==='逆光跃彩之约×5'&&team().name==='震谐速切'&&team().layout==='43311','安娜逆光震谐队');
+   expect($$('.slot').map(x=>x.querySelector('strong').textContent).join('/')==='暴击/热熔伤害/热熔伤害/攻击%/攻击%','安娜五格主词条');
+   for(const [i,cost] of [[0,4],[1,3],[3,1],[4,1],[2,3]]){
+     $$('.slot')[i].click();expect(S.role==='1213'&&S.cost===cost&&S.slot===i&&isMatch(),'安娜点击槽位 '+i);
+   }
+   $('[data-a="resetSearch"]').click();$('.face.chosen')?.scrollIntoView({block:'nearest'});
+ }else if(name==='practice'){
+   const before=JSON.stringify([D.library,plan(),L.erMin,J.item]);
+   expect(!!$('[data-a="practice"]'),'安娜配装样例入口');
+   await actions.practice();
+   expect($$('.practice-row').length===5&&$('#modal').innerText.includes('209.54'),'样例默认五件');
+   $('[data-a="practiceTab"][data-v="2"]').click();
+   expect($('#modal').innerText.includes('还差 5%'),'样例效率缺口');
+   $('[data-a="practiceTab"][data-v="1"]').click();
+   expect($('#modal').innerText.includes('200.79')&&$$('.practice-row.changed').length===1,'样例更换 1C');
+   expect($$('.practice-row .cost').every(e=>e.offsetHeight<38),'样例 COST 不换行');
+   expect(before===JSON.stringify([D.library,plan(),L.erMin,J.item]),'试配不改变配装、草稿或库存');
  }else if(name==='score'||name==='smallScore'){
    useDemo(0);
    await until(()=>!J.loading,'计算评分');
@@ -131,14 +153,31 @@ async function testFlow(name){
    clearDraft();S.objective='tuner';
    setRole('1311');setTeam(0);syncSlot(1);show('auto');
    expect(S.cost===3&&A.pieces===1&&A.tuners===10&&A.xp===4500&&!A.tag,'预算和 COST');
-   expect($('[data-a="preflight"]').disabled&&$('[data-a="confirmRun"]').disabled,'关闭默认授权');
+   expect(!$('[data-a="preflight"]').disabled&&$('[data-a="confirmRun"]').disabled,'默认只允许无预算检查');
    if(name==='automation'){
+     expect(!!$('[data-a="windowStatus"]'),'可单独检测窗口');
+     await actions.windowStatus();
+     expect($('#modal').innerText.includes('自检禁止')&&!A.ticket,'自检模式不查询游戏窗口');
+     closeModal();
+     const status=windowReport({width:2560,height:1440,background:true,game:true,pilot:false});
+     expect(status.includes('2560 × 1440')&&status.includes('可能被拒绝')&&status.includes('后台'),'窗口权限提示');
+     expect(windowReport({width:1280,height:720,background:null,game:null,pilot:false}).includes('未知'),'无法检测时不猜测权限');
+     expect(runParams().openOnly===true&&!('ready' in runParams())&&!('tuners' in runParams()),'试按不传材料声明或预算');
+     await actions.preflight();
+     expect(A.error&&A.message.includes('自检禁止')&&!A.ticket,'试按检查也隔离游戏');
+     Object.assign(A,{error:false,message:'',expires:Date.now()+120000,
+       ticket:{openOnly:true,name:'绝息魄',set:A.sonata,cost:S.cost,main:S.main,info:'模拟检查',pieces:0,tuners:0,xp:0,role:'心',target:35}});
+     views.auto();
+     expect(!$('[data-a="trial"]').disabled&&$('[data-a="confirmRun"]').disabled,'未确认材料时仅试按入口');
+     actions.confirmRun();expect(!$('#confirmSpend'),'只试按时不显示消耗确认');
+     actions.trial();expect($('#confirmTrial')&&!$('#confirmSpend'),'试按无预算且独立确认');closeModal();
      $('#ready').click();expect(!$('[data-a="preflight"]').disabled,'检测条件');
+     expect(!A.ticket&&runParams().ready===true&&!('openOnly' in runParams()),'勾选授权不会升级试按凭据');
      await actions.preflight();
      expect(A.error&&A.message.includes('自检禁止')&&!A.ticket,'自检不访问游戏');
      const sim=()=>{
        Object.assign(A,{error:false,ready:true,message:'',expires:Date.now()+120000,
-         ticket:{name:'绝息魄',set:A.sonata,cost:S.cost,main:S.main,info:'模拟检查',pieces:1,tuners:10,xp:4500,role:'心',target:35}});
+           ticket:{openOnly:false,name:'绝息魄',set:A.sonata,cost:S.cost,main:S.main,info:'模拟检查',pieces:1,tuners:10,xp:4500,role:'心',target:35}});
        views.auto();
      };
      sim();actions.trial();expect($('#confirmTrial')&&!$('#confirmSpend'),'试按独立确认');closeModal();
@@ -167,12 +206,18 @@ async function testFlow(name){
      selectImport(1);await until(()=>!J.loading,'切换上轮第二件');
      expect(J.item.name==='解形煞'&&J.pending&&J.item.rows[0][0]===8&&D.library.length===6,'结果不会自动入库');
      clearDraft();A.records.clear();A.history=[];A.snapshot=null;A.lastPlan=null;A.prev=null;A.spent=[0,0,0];
-     setRole('1311');setTeam(0);syncSlot(1);show('auto');cleanView();
+     setRole('1213');setTeam(0);syncSlot(3);show('auto');cleanView();
      Object.assign(A,{error:false,message:'',ready:false});views.auto();
+     expect($('#sonata').value==='逆光跃彩之约'&&S.cost===1&&$('#autoMain').value==='攻击'&&canCheck()&&!canSpend(),'安娜逆光 1C 试按');
+     changes.autoSlot({value:'1'});
+     expect($('#sonata').value==='逆光跃彩之约'&&S.cost===3&&$('#autoMain').value==='热熔伤害加成'&&!A.ready&&!A.ticket,'安娜 3C 重置授权');
    }
  }else if(name==='small'){
    setRole('1610');setTeam(0);show('guide');
  }else if(name==='narrow'){
+   setRole('1213');setTeam(0);show('guide');await actions.practice();
+   expect($$('.practice-row').length===5&&$('#modal article').scrollWidth<=$('#modal article').clientWidth+2,'小窗试配不横向滚动');
+   closeModal();
    setRole('1409');setTeam(0);show('guide');
    expect(team().layout==='44111'&&$$('.slot.c4').length===2,'44111');
  }else if(name==='review'){

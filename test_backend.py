@@ -234,8 +234,44 @@ class Storage(unittest.TestCase):
         er['plan']['main']='共鸣效率'
         self.assertEqual(echo_stats([er])['共鸣效率'],44.4)
 
+    def test_anna_practice_keeps_the_vault_unchanged(self):
+        self.v.add([card()])
+        self.app.ticket=object()
+        before={p.name:p.read_bytes() for p in self.folder.iterdir() if p.is_file()}
+        old=self.app.ticket
+        data=self.app.handle('practice',{})
+        self.assertEqual(len(data['cards']),7)
+        self.assertEqual([(r['erMin'],r['stats']['共鸣效率'],r['erMissing']) for r in data['plans']],
+                         [(0,10,0),(20,20,0),(25,20,5)])
+        for r in data['plans']:
+            self.assertEqual((r['count'],list(r['counts']),r['skipped']),(5,[5],{'其他套装':1}))
+            self.assertTrue(all(c['uid']!=self.v.cards[0]['uid'] for c in r['picks']))
+        self.assertGreater(data['plans'][0]['total'],data['plans'][1]['total'])
+        self.assertEqual(len(self.v.cards),1)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in self.folder.iterdir() if p.is_file()})
+        self.assertIs(self.app.ticket,old)
+        self.assertIsNone(self.app.reader)
+        self.assertIsNone(self.app.solver)
+
+    def test_anna_example_switches_only_within_reverse_light(self):
+        text=(ROOT/'examples'/'04-安娜-逆光跃彩之约.json').read_text(encoding='utf8')
+        parts=self.app.handle('parse',dict(text=text))
+        self.assertEqual(len(parts),7)
+        added=self.app.handle('save',dict(items=[dict(plan=i['plan'],item=i) for i in parts]))
+        self.assertTrue(all(i['plan']['role']=='1213' for i in added))
+        p=sample(role='1213',team=0,cost=3,slot=1,main='热熔伤害加成')
+        for threshold,expected,missing in [(0,10,0),(20,20,0),(25,20,5)]:
+            with self.subTest(er=threshold):
+                r=self.app.handle('recommend',dict(plan=p,erMin=threshold))
+                self.assertEqual((r['count'],r['stats']['共鸣效率'],r['erMissing']),(5,expected,missing))
+                self.assertEqual(r['skipped'],{'其他套装':1})
+                names=[next(a['item']['name'] for a in added if a['uid']==pick['uid']) for pick in r['picks']]
+                self.assertEqual(names[0],'海维夏')
+                self.assertEqual(set(names[1:3]),{'重工铁蹄','锯袭铁影'})
+                self.assertEqual(set(names[3:]),{'莳植熊蜂','岩蛛S4型'})
+
     def test_diagnostics_never_touches_real_client(self):
-        for op in ('preflight','start','capture','tryInput'):
+        for op in ('preflight','start','capture','tryInput','windowStatus'):
             with self.assertRaisesRegex(Stop,'自检禁止'):self.app.handle(op,{})
         self.assertTrue(self.app.handle('bootstrap',{})['test'])
         self.assertTrue(self.app.handle('invalidate',{}))

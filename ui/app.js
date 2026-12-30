@@ -12,7 +12,7 @@ const option=(k,v,selected)=>`<option value="${esc(k)}" ${String(k)===String(sel
 const choices=(obj,current)=>Object.entries(obj).map(([id,n])=>option(id,n,current)).join('');
 const actions={},changes={},inputs={},views={},pending=new Map(),issues=[];
 let rid=0, D, byId, sets, toastId, prefTimer;
-const S={view:'guide',role:'1311',team:0,slot:0,cost:4,main:'暴击',scheme:'xw',target:35,objective:'tuner',
+const S={view:'guide',role:'1213',team:0,slot:0,cost:4,main:'暴击',scheme:'xw',target:35,objective:'tuner',
          q:'',element:'',starOnly:false,starred:[],male:false,teams:{},slotMains:[],busy:'',running:false};
 const elements={冷凝:'#8bceff',热熔:'#ff947b',导电:'#c3a3ff',气动:'#7edac2',衍射:'#f4cc7f',湮灭:'#f194b9'};
 const objectives={tuner:'省调谐器',tube:'省密音筒',base:'省胚子',mix:'综合消耗'};
@@ -201,7 +201,7 @@ function showGuide(){
       <div class="sonata">${t.firstId?`<div class="orb"><img alt="" src="${art('echoes/'+t.firstId+'.webp')}"></div>`:''}
       <div><h3>${esc(t.set.replaceAll('×',' ×'))}</h3><p>首位　<b>${t.firstCost}C</b> ${esc(t.first)}</p>
       <button class="link" data-a="details">合鸣与技能效果 ${icon('chev',14)}</button></div></div></div>
-    <div class="loadout-head"><h2>声骸配置 <em>${t.layout}</em></h2><span>选择要评分或强化的槽位</span></div>
+    <div class="loadout-head"><h2>声骸配置 <em>${t.layout}</em></h2>${S.role==='1213'&&S.team===0?'<button class="link" data-a="practice">'+icon('spark',15)+' 用 7 件样例试配 '+icon('chev',14)+'</button>':'<span>选择要评分或强化的槽位</span>'}</div>
     <div class="slots">${t.slots.map(([k],i)=>`<button data-a="slot" data-v="${i}" class="slot c${k} ${current===i&&isMatch()?'chosen':''}" aria-pressed="${current===i&&isMatch()}">
         <div>${costBadge(k)}<span>${i===t.lead?'首位技能':'槽位 '+(i+1)}</span></div>
         <strong>${esc(prettyMain(S.slotMains[i]))}</strong>

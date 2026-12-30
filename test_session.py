@@ -101,6 +101,51 @@ class SessionTests(unittest.TestCase):
         with self.assertRaises(Stop):self.session.try_input(t)
         with self.assertRaises(Stop):self.session.run(t)
         self.assertEqual(len(self.g.sent),1)
+    def test_zero_budget_navigation_has_no_spend_authority(self):
+        # Public preflight and trial interface. No resource settings or solver needed.
+        trial=Session(self.g,ReadGame(),None,None,self.log.append,lambda *_:None,
+                      cost=1,main='攻击',sets=[SET])
+        self.g.order='获得时间顺序'
+        ticket=trial.preflight()
+        self.assertEqual(self.g.sent,[])
+        self.g.armed=True
+        with self.assertRaises(Stop):self.session.run(dict(ticket))
+        self.assertEqual(self.g.sent,[])
+        self.g.navigation_only=True
+        self.assertEqual(trial.try_input(ticket),ECHO)
+        with self.assertRaises(Stop):trial.try_input(ticket)
+        self.assertEqual(self.g.sent,[(1718,987)])
+    def test_preflight_without_materials_can_only_open_once(self):
+        from backend import App
+        from contextlib import contextmanager
+        from tempfile import TemporaryDirectory
+        from core import ROOT
+        @contextmanager
+        def window(armed,stop,*,navigation_only=False):
+            self.g.armed=armed
+            self.g.navigation_only=navigation_only
+            self.g.info=lambda:'本地样例'
+            yield self.g
+        req=dict(plan=dict(role='1210',team=0,slot=3,cost=1,main='攻击',scheme='xw',
+                           target=35,objective='tuner'),sonata=SET,openOnly=True)
+        with TemporaryDirectory(dir=ROOT) as tmp,patch.object(session,'Window',window):
+            app=App(Path(tmp),self.log.append)
+            app.reader=ReadGame()
+            self.addCleanup(app.free)
+            response=app.handle('preflight',req)
+            self.assertTrue(response['openOnly'])
+            self.assertEqual((response['pieces'],response['tuners'],response['xp']),(0,0,0))
+            with self.assertRaisesRegex(Stop,'试按'):
+                app.handle('start',dict(token=response['token'],spend=True))
+            self.assertEqual(self.g.sent,[])
+            for extra in [dict(spend=True),dict(tuners=10),dict(ready=True),dict(tag=True)]:
+                with self.subTest(extra=extra),self.assertRaises(Stop):
+                    app.handle('preflight',dict(req,**extra))
+            response=app.handle('preflight',req)
+            trial=dict(token=response['token'],openOnly=True)
+            self.assertEqual(app.handle('tryInput',trial)['name'],ECHO)
+            with self.assertRaises(Stop):app.handle('tryInput',trial)
+            self.assertEqual(self.g.sent,[(1718,987)])
     def test_exact_five_stages_then_lock(self):
         self.session.run(self.prepare())
         self.assertEqual((self.b.spent,self.b.used,self.b.count),(143000,50,1))

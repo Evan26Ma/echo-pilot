@@ -139,6 +139,25 @@ class NativeTests(unittest.TestCase):
             self.assertFalse(pair.events)
             print('WGC capture: two fresh frames at 1280x720, exact HWND, validated client pixels.')
 
+    def test_status_never_reads_pixels_or_sends_messages(self):
+        with Pair() as pair, io.Window(False,lambda:None) as target, \
+             patch.object(io,'_Capture',side_effect=AssertionError('status must not take a picture')), \
+             patch.object(io,'_post',side_effect=AssertionError('status must not send input')):
+            state=target.status()
+            self.assertEqual((state['width'],state['height'],state['background']),(1280,720,True))
+            self.assertIn(state['game'],(True,False))
+            self.assertEqual(state['game'],state['pilot'])
+            self.assertEqual(set(state),{'width','height','background','game','pilot'})
+            with patch.object(io,'_elevated',side_effect=[True,False]):
+                state=target.status()
+                self.assertIs(state['game'],True)
+                self.assertIs(state['pilot'],False)
+            with patch.object(io,'_elevated',return_value=None),patch.object(gui,'GetForegroundWindow',return_value=target.h):
+                state=target.status()
+                self.assertFalse(state['background'])
+                self.assertIsNone(state['game'])
+            self.assertFalse(pair.events)
+
     def test_navigation_is_one_click_only(self):
         with Pair() as pair, io.Window(True,lambda:None,navigation_only=True) as window:
             for pos in [(526,699),(433,990),(264,211)]:
@@ -158,6 +177,15 @@ class NativeTests(unittest.TestCase):
             with self.assertRaisesRegex(Stop, 'F8'):
                 target.click(264, 211)
             self.assertFalse(pair.events)
+
+    def test_access_denied_does_not_retry_or_use_foreground(self):
+        with Pair() as pair, io.Window(True,lambda:None,navigation_only=True) as target:
+            with patch.object(io,'_post',return_value=0) as post,patch.object(io.ct,'get_last_error',return_value=5):
+                with self.assertRaisesRegex(Stop,'访问被拒绝'):
+                    target.click(1718,987)
+                with self.assertRaises(Stop):target.click(1718,987)
+                self.assertEqual(post.call_count,1)
+                self.assertFalse(pair.events)
 
     def test_foreground_trip_stays_latched(self):
         with Pair() as pair, io.Window(True, lambda: None) as target:

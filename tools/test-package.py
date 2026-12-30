@@ -31,6 +31,39 @@ def rpc(op, accept=False, **args):
 def picture(blob):
     return rpc('picture',base64=base64.b64encode(blob).decode(),kind='auto')
 
+def verify_anna(obj):
+    """Exercise every Anna slot and both weighting rules against the native solver."""
+    team=obj['plans']['1213']['teams'][0]
+    assert team['layout']=='43311' and team['parts']==[dict(name='逆光跃彩之约',count=5)]
+    assert team['slots']==[[4,'暴击'],[3,'热熔伤害加成'],[3,'热熔伤害加成'],[1,'攻击'],[1,'攻击']]
+    assert team['options']==[['暴击','暴击伤害'],['热熔伤害加成','攻击'],['热熔伤害加成','攻击'],['攻击'],['攻击']]
+    inputs=[[],[[0,99],[1,174],[7,430],[3,100]],[[0,99],[1,186],[2,101],[9,94],[5,50]],
+            [[3,100],[4,101],[6,50],[7,430],[10,64]]]
+    jobs=[dict(plan=dict(role='1213',team=0,slot=i,cost=team['slots'][i][0],main=main,
+                         target=35,objective='tuner',scheme=rule),rows=rows)
+          for i,choices in enumerate(team['options']) for main in choices
+          for rule in ('xw','team') for rows in inputs]
+    quick=rpc('compare',items=jobs)
+    assert len(jobs)==len(quick)==64
+    for i,(job,summary) in enumerate(zip(jobs,quick)):
+        result=rpc('score',**job)
+        assert result['matched'] and abs(result['preview']['score']-summary['preview']['score'])<1e-6
+        assert result['decision']==('upgrade','upgrade','keep','abandon')[i%4]
+        if i%8==1:
+            assert round(result['preview']['score'],2)==28.07
+            assert round(result['current_probability']*100,2)==4.53
+    demo=rpc('practice')
+    assert len(demo['cards'])==7
+    assert [(s['total'],s['stats']['共鸣效率'],s['erMissing']) for s in demo['plans']]==[
+        (209.54,10,0),(200.79,20,0),(200.79,20,5)]
+    for choice in demo['plans']:
+        records={c['uid']:c['item'] for c in demo['cards']}
+        picked=[records[x['uid']] for x in choice['picks']]
+        assert len({c['name'] for c in picked})==5 and all(c['set']=='逆光跃彩之约' for c in picked)
+        assert choice['skipped']=={'其他套装':1}
+    assert rpc('bootstrap')['library']==obj['library']
+    print('Anna: 64 scores and 3 practice builds, library unchanged OK')
+
 def tests():
     obj=rpc('bootstrap')
     assert obj['test'] and len(obj['roles'])==63
@@ -39,9 +72,10 @@ def tests():
     print('native components',probe)
     assert probe['frozen'] and probe['capture'] and 'CPUExecutionProvider' in probe['ocr']
     assert Path(probe['dll']).resolve()==(STAGE/'lib/_internal/python3.dll').resolve()
-    for op in ('capture','start','preflight','tryInput'):
+    for op in ('capture','start','preflight','tryInput','windowStatus'):
         rpc(op,True)
     print('all real-window operations blocked OK')
+    verify_anna(obj)
     p=dict(role='1311',team=0,slot=0,cost=4,main='暴击',target=35,scheme='xw',objective='tuner')
     rows=[[0,99],[1,174],[7,430],[3,100]]
     q=rpc('score',plan=p,rows=rows)

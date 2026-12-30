@@ -1,0 +1,299 @@
+{
+  "format": "EchoPilot/2",
+  "items": [
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 0,
+        "cost": 4,
+        "main": "暴击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            87
+          ],
+          [
+            1,
+            174
+          ],
+          [
+            2,
+            94
+          ],
+          [
+            9,
+            101
+          ],
+          [
+            5,
+            40
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "海维夏",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "首位，暴击主词条"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 1,
+        "cost": 3,
+        "main": "热熔伤害加成",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            1,
+            198
+          ],
+          [
+            0,
+            81
+          ],
+          [
+            2,
+            101
+          ],
+          [
+            8,
+            100
+          ],
+          [
+            9,
+            79
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "重工铁蹄",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "热熔 3C，提供 10% 共鸣效率"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 2,
+        "cost": 3,
+        "main": "热熔伤害加成",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            2,
+            86
+          ],
+          [
+            0,
+            99
+          ],
+          [
+            5,
+            50
+          ],
+          [
+            9,
+            94
+          ],
+          [
+            1,
+            150
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "锯袭铁影",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "另一种热熔 3C"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 3,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            93
+          ],
+          [
+            1,
+            186
+          ],
+          [
+            2,
+            101
+          ],
+          [
+            9,
+            94
+          ],
+          [
+            5,
+            50
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "莳植熊蜂",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "攻击 1C，侧重伤害"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 4,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            9,
+            101
+          ],
+          [
+            0,
+            81
+          ],
+          [
+            1,
+            174
+          ],
+          [
+            5,
+            40
+          ],
+          [
+            2,
+            79
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "岩蛛S4型",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "另一种攻击 1C"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 3,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            81
+          ],
+          [
+            2,
+            86
+          ],
+          [
+            1,
+            150
+          ],
+          [
+            8,
+            100
+          ],
+          [
+            9,
+            79
+          ]
+        ],
+        "score": null,
+        "set": "逆光跃彩之约",
+        "name": "莳植熊蜂",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "同物种备选，补 10% 共鸣效率"
+      }
+    },
+    {
+      "plan": {
+        "role": "1213",
+        "team": 0,
+        "slot": 4,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            105
+          ],
+          [
+            1,
+            210
+          ],
+          [
+            2,
+            116
+          ],
+          [
+            9,
+            116
+          ],
+          [
+            5,
+            60
+          ]
+        ],
+        "score": null,
+        "set": "听唤语义之愿",
+        "name": "噼啪啪",
+        "role": "安娜",
+        "source": "工坊模拟样例",
+        "note": "高分错套对照，不能计入逆光五件"
+      }
+    }
+  ]
+}

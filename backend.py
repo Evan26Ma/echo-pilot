@@ -21,6 +21,10 @@ def automation_limits(d,plans):
           '当前槽位与所选 COST 或主词条不符，请回配装页选择要强化的槽位')
     selected=d.get('sonata')
     check(selected and selected in team['slotSets'][ix],'请选择与当前首位和槽位相符的合鸣套装')
+    if 'openOnly' in d:
+        check(d['openOnly'] is True and set(d)=={'openOnly','plan','sonata'},
+              '试按检查不能携带预算、材料确认或标记选项')
+        return p,conf,selected,None,False
     pieces=integer(d.get('pieces'),1,100,'件数')
     tuners=integer(d.get('tuners'),10,5000,'调谐器')
     xp=integer(d.get('xp'),4500,14300000,'总经验')
@@ -136,27 +140,29 @@ class App:
             sess=Session(w,ocr,None,budget,lambda x:None,lambda a,b:None,tag,**self.slot_spec(plan,selected))
             ticket=sess.preflight()
             info=w.info()
-        s=self.open_solver(conf)
-        check(s.solve(())['decision']=='upgrade','当前目标不建议投入，请更换目标或资源偏好')
+        if budget is not None:
+            s=self.open_solver(conf)
+            check(s.solve(())['decision']=='upgrade','当前目标不建议投入，请更换目标或资源偏好')
         self.stop()
         key=secrets.token_urlsafe(24)
         self.ticket=(key,ticket['at'],ticket,plan,budget,tag)
         return dict(token=key,info=info,name=ticket['name'],set=ticket['set'],cost=plan['cost'],main=plan['main'],
-                    seconds=max(0,int(155-(time.monotonic()-ticket['at']))),pieces=budget.pieces,tuners=budget.tuners,
-                    xp=budget.xp,tag=tag,role=ROLES[plan['role']]['name'],target=plan['target'])
+                    seconds=max(0,int(155-(time.monotonic()-ticket['at']))),openOnly=budget is None,
+                    pieces=budget.pieces if budget else 0,tuners=budget.tuners if budget else 0,
+                    xp=budget.xp if budget else 0,tag=tag,role=ROLES[plan['role']]['name'],target=plan['target'])
     def try_input(self,d):
         check(not self.test,'自检禁止操作真实游戏')
         state,self.ticket=self.ticket,None
-        check(state and state[0]==d.get('token') and d.get('openOnly') is True and 'spend' not in d,
+        check(state and state[0]==d.get('token') and d.get('openOnly') is True and set(d)=={'token','openOnly'},
               '请重新核对背包并确认试按')
         _,start,ticket,p,b,tag=state
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
         from session import Window,Session
         try:
-            s=self.open_solver(config(p)[0]);ocr=self.open_ocr()
+            ocr=self.open_ocr()
             with Window(True,self.stop,navigation_only=True) as w:
                 w.wait(.35)
-                sess=Session(w,ocr,s,b,lambda x:None,lambda a,b:None,tag,
+                sess=Session(w,ocr,None,b,lambda x:None,lambda a,b:None,tag,
                              **self.slot_spec(p,ticket['set']))
                 return dict(name=sess.try_input(ticket))
         finally:self.free()
@@ -165,8 +171,10 @@ class App:
         check(not self.test,'自检禁止真实强化')
         state=self.ticket
         self.ticket=None
-        check(state and state[0]==d.get('token') and d.get('spend') is True,'请重新只读检查并明确确认本轮预算')
+        check(state and state[0]==d.get('token') and d.get('spend') is True and set(d)=={'token','spend'},
+              '请重新只读检查并明确确认本轮预算')
         key,start,ticket,p,b,tag=state
+        check(b is not None and ticket.get('limits') is not None,'试按凭据不能用于正式强化，请核对材料和预算后重新检查')
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
         from session import Window,Session
         conf,matched=config(p)
@@ -228,6 +236,18 @@ class App:
         if op=='restore':return self.vault.undo(d['uid'])
         if op=='export':return self.vault.export()
         if op=='score':return self.score(d['plan'],d['rows'])
+        if op=='practice':
+            # This pool is separate even when the real library is populated.
+            from loadout import recommend
+            file=ROOT/'examples'/'04-安娜-逆光跃彩之约.json'
+            check(file.is_file() and file.stat().st_size<65536,'请恢复 examples 目录中的安娜样例')
+            parts=import_batch(file.read_text(encoding='utf-8-sig'),self.plans)
+            check(len(parts)==7 and all(i.get('plan',{}).get('role')=='1213' and i['plan']['team']==0 for i in parts),
+                  '安娜样例内容已变化，请恢复原文件')
+            cards=[make_card(dict(plan=i['plan'],item=i),self.plans) for i in parts]
+            plans=[recommend(cards,self.plans,dict(plan=cards[0]['plan'],erMin=v)) for v in (0,20,25)]
+            check(all(p['count']==5 for p in plans),'安娜样例不完整，请恢复原文件')
+            return dict(cards=cards,plans=plans)
         if op=='recommend':
             from loadout import recommend
             return recommend(self.vault.cards,self.plans,d)
@@ -239,6 +259,11 @@ class App:
             return [as_summary(i['plan'],i['rows']) for i in d['items']]
         if op=='parse':return import_batch(d['text'],self.plans)
         if op=='picture':return import_image(d['base64'],self.open_ocr(),d.get('kind'))
+        if op=='windowStatus':
+            check(not self.test,'自检禁止访问真实游戏')
+            from window_io import Window
+            with Window(False,self.stop) as w:
+                return w.status()
         if op=='capture':
             check(not self.test,'自检禁止读取真实游戏')
             from session import Window
