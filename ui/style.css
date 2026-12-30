@@ -41,7 +41,8 @@ button,select,input,textarea{font:inherit;color:inherit;outline:0}
 input,textarea{user-select:text}
 button{display:inline-flex;gap:7px;align-items:center;justify-content:center;cursor:pointer;border:none;background:none;padding:0;transition:background-color .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease}
 button:disabled{opacity:.42;cursor:default}
-:focus-visible{outline:2px solid var(--ice)!important;outline-offset:2px}
+:focus-visible{outline:1.5px solid var(--gold-line)!important;outline-offset:2px}
+nav button:focus-visible{outline-offset:-3px}
 select{cursor:pointer}
 select option{background:#141821;color:var(--ink)}
 svg{flex:none;vertical-align:middle}

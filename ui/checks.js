@@ -11,7 +11,7 @@ async function checkFrame(name){
  await document.fonts.ready;
  await pause(110);
  expect(!issues.length,'渲染错误 '+issues.join(' '));
- for(const selector of ['#bar','#main','#details','#modal[open]','.wrap','.stat-table','.profile','.auto-grid','.auto-target-bar','.guard-list','#runBox','.action-row','.plan-banner','.section-head','.slots','.hero','.guide-actions']){
+ for(const selector of ['#bar','#main','#details','#modal[open]','.wrap','.stat-table','.profile','.auto-stack','.auto-target-row','.guard-strip','#runBox','.action-row','.plan-banner','.section-head','.slots','.hero','.guide-actions']){
    const el=$(selector);
    if(el&&el.clientWidth>0)expect(el.scrollWidth<=el.clientWidth+2,name+' 横向溢出 '+selector+' '+el.scrollWidth+'/'+el.clientWidth);
  }

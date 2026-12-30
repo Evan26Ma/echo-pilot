@@ -1,7 +1,7 @@
 'use strict';
 const A={pieces:1,tuners:10,xp:4500,tag:false,ready:false,sonata:'',signature:'',ticket:null,expires:0,timer:null,
   history:[],snapshot:null,spent:[0,0,0],message:'',error:false,revision:0,waiting:false,stopping:false,prev:null,
-  records:new Map(),lastPlan:null,advOpen:false,budgetMode:'max',tunerHave:100,tunerKeep:90,tubeHave:20,tubeKeep:19};
+  records:new Map(),lastPlan:null,advOpen:false,prepOpen:false,budgetMode:'max',tunerHave:100,tunerKeep:90,tubeHave:20,tubeKeep:19};
 const number=v=>Number(v).toLocaleString('zh-CN');
 const xpToTubes=xp=>xp>0?Math.max(1,Math.ceil(xp/5000)):0;
 const tubesToXp=n=>n<=0?0:n===1?4500:n*5000;
@@ -33,39 +33,55 @@ function invalidate(clear=false){
  if($('#confirmSpend')||$('#confirmTrial'))closeModal();
  if(S.view==='auto'&&!S.running)paintRun();
 }
-function targetStrip(){
- const t=team(),matched=isMatch(),c=role();
- return `<div class="auto-target-bar panel" style="--el:${elements[c.element]}">
-  <div class="auto-role-info">
-   <div class="mini">${avatar(c)}</div>
-   <div class="plan-name"><h3>${esc(c.name)}　<span>${esc(t.name)}</span></h3>
-    <small>${esc(t.set)} · ${t.layout}</small></div>
-   <button class="link" data-a="view" data-v="guide">更换 ${icon('swap',14)}</button>
-  </div>
-  <div class="auto-target-selects">
-   <label>强化槽位<select id="autoSlot">${matched?'':'<option value="" selected disabled>请重新选槽</option>'}${t.slots.map(([k],i)=>option(i,(i===t.lead?'首位':'第 '+(i+1)+' 格')+' · '+k+'C',matched?S.slot:-1)).join('')}</select></label>
-   <label>主词条<select id="autoMain" ${matched?'':'disabled'}>${matched?t.options[S.slot].map(m=>option(m,prettyMain(m),S.main)).join(''):'<option>请先选槽</option>'}</select></label>
-   <label>合鸣套装<select id="sonata" ${matched?'':'disabled'}>${matched?t.slotSets[S.slot].map(name=>option(name,name,A.sonata)).join(''):'<option>请先选槽</option>'}</select></label>
-  </div>
- </div>`;
-}
 function autoSummaryText(){
  const model=selectedModel();
- return `${model.title.split(' · ')[0]} · 目标 ${S.target} 分 · ${objectives[S.objective]}${A.tag?' · 停投标弃':''}`;
+ return `目标 ${S.target} 分 · ${model.title.split(' · ')[0]} · ${A.tag?'停投按 Z 标弃':'停投不标弃'}`;
+}
+function bagTargetLine(){
+ if(!isMatch())return '请先在上方选择有效槽位与主词条。';
+ const leadHint=S.slot===team().lead?`（首位限定 ${team().first}）`:S.cost===team().firstCost?`（需与首位 ${team().first} 不同种）`:'';
+ return `${A.sonata} · ${S.cost}C · ${prettyMain(S.main)} · +0 五星胚子${leadHint}`;
+}
+function targetBlock(){
+ const t=team(),matched=isMatch(),c=role();
+ return `<section class="panel auto-block">
+  <div class="auto-block-head"><h3>① 强化目标</h3><button class="link" data-a="details">合鸣与技能 ${icon('chev',13)}</button></div>
+  <div class="auto-target-row" style="--el:${elements[c.element]}">
+   <div class="auto-role-info">
+    <div class="mini">${avatar(c)}</div>
+    <div class="plan-name"><b>${esc(c.name)}</b><small>${esc(t.name)}</small></div>
+    <button class="link" data-a="view" data-v="guide" title="回配装页切换角色或配队">更换</button>
+   </div>
+   <div class="auto-target-selects">
+    <select id="autoSlot" aria-label="强化槽位">${matched?'':'<option value="" selected disabled>请重新选槽</option>'}${t.slots.map(([k],i)=>option(i,(i===t.lead?'首位':'第 '+(i+1)+' 格')+' · '+k+'C',matched?S.slot:-1)).join('')}</select>
+    <select id="autoMain" aria-label="主词条" ${matched?'':'disabled'}>${matched?t.options[S.slot].map(m=>option(m,prettyMain(m),S.main)).join(''):'<option>请先选槽</option>'}</select>
+    <select id="sonata" aria-label="合鸣套装" ${matched?'':'disabled'}>${matched?t.slotSets[S.slot].map(name=>option(name,name,A.sonata)).join(''):'<option>请先选槽</option>'}</select>
+   </div>
+  </div>
+  ${!activeMatch()?`<div class="notice caution">${!matched?'评分页的 '+S.cost+'C · '+esc(prettyMain(S.main))+' 不在这套配装中，请在上方重选槽位。':'当前规则不认可所选主词条，请换主词条或展开下方高级设置。'}</div>`:''}
+  <details class="prep-fold" id="prepFold" ${A.prepOpen?'open':''}>
+   <summary><span>游戏背包需选中：<strong>${esc(bagTargetLine())}</strong></span><span class="fold-cue">准备细则 ${icon('down',12)}</span></summary>
+   <ol class="prep-list">
+    <li><b>简中 16:9 窗口</b>（≥ 1280 × 720），可被遮挡但不要最小化或移动。</li>
+    <li><b>背包按等级升序置顶</b>，筛选未锁/未装/未弃的五星 +0 胚子并点选第一格，右侧可见「合鸣效果」。</li>
+    <li><b>正式强化前</b>在游戏内清空已选材料、只用密音筒，开启「阶段放入」和「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。</li>
+   </ol>
+  </details>
+ </section>`;
 }
 function budgetControls(){
  const tubes=xpToTubes(A.xp);
  if(A.budgetMode==='keep'){
   return `<div class="keep-grid">
    <div class="keep-row">
-    <span class="keep-name"><b>调谐器</b><small>可用 <strong id="keepTunerAvail">${A.tuners||0}</strong> 个</small></span>
-    <label>背包现有<input id="tunerHave" type="number" min="0" max="99999" step="10" value="${A.tunerHave}"></label>
-    <label>至少保留不动<input id="tunerKeep" type="number" min="0" max="99999" step="10" value="${A.tunerKeep}"></label>
+    <span class="keep-name"><b>调谐器</b><small>本轮可用 <strong id="keepTunerAvail">${A.tuners||0}</strong> 个</small></span>
+    <label>现有<input id="tunerHave" type="number" min="0" max="99999" step="10" value="${A.tunerHave}"></label>
+    <label>至少保留<input id="tunerKeep" type="number" min="0" max="99999" step="10" value="${A.tunerKeep}"></label>
    </div>
    <div class="keep-row">
-    <span class="keep-name"><b>特级密音筒</b><small>可用 <strong id="keepTubeAvail">${tubes}</strong> 筒</small></span>
-    <label>背包现有<input id="tubeHave" type="number" min="0" max="99999" step="1" value="${A.tubeHave}"></label>
-    <label>至少保留不动<input id="tubeKeep" type="number" min="0" max="99999" step="1" value="${A.tubeKeep}"></label>
+    <span class="keep-name"><b>特级密音筒</b><small>本轮可用 <strong id="keepTubeAvail">${tubes}</strong> 筒</small></span>
+    <label>现有<input id="tubeHave" type="number" min="0" max="99999" step="1" value="${A.tubeHave}"></label>
+    <label>至少保留<input id="tubeKeep" type="number" min="0" max="99999" step="1" value="${A.tubeKeep}"></label>
    </div>
    <div class="keep-pieces">
     <label>最多强化胚子（件）<input id="pieces" type="number" min="1" max="100" step="1" value="${A.pieces}"></label>
@@ -74,50 +90,42 @@ function budgetControls(){
   </div>`;
  }
  return `<div class="auto-fields limits-fields">
-  <label>最多强化胚子（件）<input id="pieces" type="number" min="1" max="100" step="1" value="${A.pieces}"></label>
-  <label>最多用调谐器（个）<input id="tuners" type="number" min="10" max="5000" step="10" value="${A.tuners}"></label>
-  <label>最多用特级密音筒（筒）<input id="tubes" type="number" min="1" max="2860" step="1" value="${tubes}"></label>
+  <label>最多胚子（件）<input id="pieces" type="number" min="1" max="100" step="1" value="${A.pieces}"></label>
+  <label>最多调谐器（个）<input id="tuners" type="number" min="10" max="5000" step="10" value="${A.tuners}"></label>
+  <label>最多特级密音筒（筒）<input id="tubes" type="number" min="1" max="2860" step="1" value="${tubes}"></label>
  </div>`;
 }
-function materialAndBudgetPanel(){
- return `<div class="heading-row"><h3>① 珍贵材料红线与用量上限</h3><button class="link" data-a="minimal">重置只试一段</button></div>
- ${!activeMatch()?`<div class="notice caution">${!isMatch()?'评分页的 '+S.cost+'C · '+esc(prettyMain(S.main))+' 不在这套配装中。请在上方选择强化槽位，原评分草稿会保留。':'该规则不认可所选主词条，请更换主词条或展开下方策略改选「配队优先级」。'}</div>`:''}
- <div class="guard-list" aria-label="珍贵材料保护规则">
-  <div class="guard-item locked">
-   <span class="guard-icon">${icon('lock',14)}</span>
-   <div><b>改副词条珍贵材料</b><small>默认锁死，工坊绝不会触碰</small></div>
-   <span class="guard-tag off">永久不动</span>
-  </div>
-  <div class="guard-item locked">
-   <span class="guard-icon">${icon('lock',14)}</span>
-   <div><b>改主词条材料（调频仪）</b><small>当前版本只强化已有主词条胚子，需手动使用</small></div>
-   <span class="guard-tag manual">暂仅手动 · 不动</span>
-  </div>
-  <div class="guard-item locked">
-   <span class="guard-icon">${icon('lock',14)}</span>
-   <div><b>已锁声骸与分解回收</b><small>绝不解锁已锁声骸，绝不执行分解</small></div>
-   <span class="guard-tag off">永久禁止</span>
-  </div>
- </div>
- <div class="budget-head">
-  <span><b>常规材料额度</b><small>仅限密音筒与调谐器</small></span>
-  <div class="view-switch" role="group" aria-label="用量限制方式">
-   <button data-a="budgetMode" data-v="max" class="${A.budgetMode==='max'?'on':''}" aria-pressed="${A.budgetMode==='max'}">按最多用</button>
-   <button data-a="budgetMode" data-v="keep" class="${A.budgetMode==='keep'?'on':''}" aria-pressed="${A.budgetMode==='keep'}">按至少留</button>
-  </div>
- </div>
- ${budgetControls()}
- <div class="cost-tip" id="stageLimit"></div>
- <details class="fold-panel auto-fold" id="autoFold" ${A.advOpen||!activeMatch()?'open':''}>
-  <summary><span><b>更多策略与明细</b><small id="autoFoldSummary">${esc(autoSummaryText())}</small></span><span class="fold-cue">调整 ${icon('down',12)}</span></summary>
-  <div class="fold-body">
-   ${solverFields()}
-   <div class="adv-xp-row">
-    <label>精确经验上限（1 特级密音筒 = 5,000 经验）<input id="xp" type="number" min="4500" max="14300000" step="500" value="${A.xp}"></label>
+function budgetBlock(){
+ return `<section class="panel auto-block">
+  <div class="auto-block-head">
+   <h3>② 材料额度</h3>
+   <div class="auto-head-tools">
+    <div class="view-switch" role="group" aria-label="用量限制方式">
+     <button data-a="budgetMode" data-v="max" class="${A.budgetMode==='max'?'on':''}" aria-pressed="${A.budgetMode==='max'}">按最多用</button>
+     <button data-a="budgetMode" data-v="keep" class="${A.budgetMode==='keep'?'on':''}" aria-pressed="${A.budgetMode==='keep'}">按至少留</button>
+    </div>
+    <button class="link" data-a="minimal">只试一段</button>
    </div>
-   <p class="auto-note">达标后自动锁定（C）并结束本轮；「优先节省」只影响算法中途止损判断，实际消耗绝不超过上方硬上限。</p>
   </div>
- </details>`;
+  ${budgetControls()}
+  <div class="cost-tip" id="stageLimit"></div>
+  <div class="guard-strip" aria-label="珍贵材料保护红线">
+   <span class="guard-lead">${icon('lock',13)}绝不动：</span>
+   <span class="guard-item" title="默认锁死，工坊代码永不触碰">改副词条材料</span>
+   <span class="guard-item manual" title="当前版本仅强化已有主词条胚子，需手动使用">改主词条(调频仪·仅手动)</span>
+   <span class="guard-item" title="绝不解锁已锁声骸，绝不分解">已锁声骸与分解</span>
+  </div>
+  <details class="prep-fold" id="autoFold" ${A.advOpen||!activeMatch()?'open':''}>
+   <summary><span>高级设置：<small id="autoFoldSummary">${esc(autoSummaryText())}</small></span><span class="fold-cue">展开 ${icon('down',12)}</span></summary>
+   <div class="fold-body">
+    ${solverFields()}
+    <div class="adv-xp-row">
+     <label>精确经验上限（1 特级密音筒 = 5,000 经验）<input id="xp" type="number" min="4500" max="14300000" step="500" value="${A.xp}"></label>
+    </div>
+    <label class="tick perm-sub"><input type="checkbox" id="tag" ${A.tag?'checked':''}>策略建议停投时自动按 Z 标记弃置（达标自动按 C 锁定，绝不分解）</label>
+   </div>
+  </details>
+ </section>`;
 }
 function windowReport(state){
  const elevation=v=>v===true?'管理员':v===false?'普通':'未知';
@@ -139,23 +147,8 @@ actions.windowStatus=async()=>{
    if(pending.isConnected)openModal('未能核对窗口','<p>'+esc(errorText(e))+'</p><p>未截图，未发送任何游戏输入。</p>');
  }
 };
-function stepsAndPermissionPanel(){
- return `<div class="heading-row"><h3>② 背包核对与动用授权</h3><button class="link" data-a="windowStatus">检测鸣潮窗口 ${icon('chev',14)}</button></div>
- <ol class="steps">
-  <li><b>简中 16:9 窗口，保持渲染</b><span>客户区 ≥ 1280 × 720，可被遮挡但不要最小化或移动。</span></li>
-  <li><b>背包筛选后点选第一格</b><span>按等级升序筛 <strong>${isMatch()?`${esc(A.sonata)} · ${S.cost}C · ${esc(prettyMain(S.main))}`:'目标槽位'}</strong> 的五星 +0 胚子（未锁/未装/未弃），右侧可见「合鸣效果」。${isMatch()&&S.slot===team().lead?'首位限定「'+esc(team().first)+'」。':isMatch()&&S.cost===team().firstCost?'需与首位「'+esc(team().first)+'」不同种。':''}</span></li>
-  <li><b>游戏内清空已选材料，只留密音筒</b><span>开启「阶段放入」和「强化并调谐」，保留默认 C 锁 / Z 弃 / Esc 返回。</span></li>
- </ol>
- <div class="perm-card">
-  <div class="perm-title"><b>允许动用的操作确认</b><small>只试按「培养」无需勾选</small></div>
-  <div class="ready-box">
-   <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>允许正式强化：按左侧上限仅消耗「密音筒与调谐器」（已确认游戏内未勾选声骸狗粮，且知晓自动操作风险）</label>
-  </div>
-  <label class="tick perm-sub"><input type="checkbox" id="tag" ${A.tag?'checked':''}>额外允许：策略建议停投时自动按 Z 标记弃置（绝不分解）</label>
- </div>`;
-}
 const autoMode=()=>S.running?'running':A.error?'error':A.ready?'armed':'readonly';
-const autoModeLabel=m=>({readonly:'只读安全 · 零消耗',armed:'消耗授权已开启',running:A.trial?'试按运行中':'后台运行中',error:'已安全停机'})[m];
+const autoModeLabel=m=>({readonly:'只读安全 · 零消耗',armed:'已授权消耗',running:A.trial?'试按中':'运行中',error:'已停机'})[m];
 views.auto=()=>{
  const sig=[S.role,S.team,S.slot,S.cost,S.main,S.scheme,S.objective].join('-');
  if(sig!==A.signature){
@@ -164,18 +157,28 @@ views.auto=()=>{
    if(A.ticket)invalidate();
  }
  const locked=S.running||A.waiting,mode=autoMode();
- $('#main').innerHTML=`<div class="wrap auto-wrap" data-mode="${mode}">
- <div class="section-head"><div><h2>后台强化 <em>实验功能</em></h2><span class="mode-pill" id="autoModePill"><i></i>${autoModeLabel(mode)}</span></div><span class="muted">切到鸣潮会停止　·　按住 <kbd>F8</kbd> 停止后续操作</span></div>
- <fieldset ${locked?'disabled':''}>${targetStrip()}</fieldset>
- <div class="auto-grid">
-  <section class="panel"><fieldset ${locked?'disabled':''}>${materialAndBudgetPanel()}</fieldset></section>
-  <section class="panel"><fieldset ${locked?'disabled':''}>${stepsAndPermissionPanel()}</fieldset></section>
+ $('#main').innerHTML=`<div class="wrap auto-wrap auto-simple" data-mode="${mode}">
+ <div class="section-head">
+  <div><h2>后台强化</h2><span class="mode-pill" id="autoModePill"><i></i>${autoModeLabel(mode)}</span></div>
+  <div class="auto-head-meta">
+   <button class="link" data-a="windowStatus" ${locked?'disabled':''}>检测鸣潮窗口 ${icon('chev',13)}</button>
+   <span class="muted">切到鸣潮自动停 · 按住 <kbd>F8</kbd> 急停</span>
+  </div>
  </div>
- <div id="runBox" class="panel" data-mode="${mode}"></div>
+ <fieldset class="auto-stack" ${locked?'disabled':''}>
+  ${targetBlock()}
+  ${budgetBlock()}
+  <section class="panel auto-launch" data-mode="${mode}">
+   <div class="ready-strip">
+    <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>允许按上方额度消耗「密音筒与调谐器」正式强化（不勾则仅 0 消耗试按培养）</label>
+   </div>
+   <div id="runBox" data-mode="${mode}"></div>
+  </section>
+ </fieldset>
  <section class="panel log-panel" id="timeline"></section>
  </div>`;
- if(locked)$$('.auto-target-bar button').forEach(b=>b.disabled=true);
  $('#autoFold>summary')?.addEventListener('click',()=>{A.advOpen=!$('#autoFold').open});
+ $('#prepFold>summary')?.addEventListener('click',()=>{A.prepOpen=!$('#prepFold').open});
  paintRun();paintHistory();
 };
 function estimateStages(){
@@ -190,6 +193,7 @@ function paintRun(){
  const el=$('#runBox');if(!el||S.view!=='auto')return;
  const checked=A.ticket,busy=S.running||A.waiting,mode=autoMode();
  const wrap=$('.auto-wrap');if(wrap)wrap.dataset.mode=mode;
+ const launch=$('.auto-launch');if(launch)launch.dataset.mode=mode;
  el.dataset.mode=mode;
  const pill=$('#autoModePill');if(pill)pill.innerHTML='<i></i>'+autoModeLabel(mode);
  const n=estimateStages(),tubes=xpToTubes(A.xp);
@@ -197,22 +201,22 @@ function paintRun(){
  if(lim){
   lim.classList.toggle('caution-text',!n);
   lim.textContent=n
-   ?`本轮硬上限：最多 ${A.pieces||0} 胚 · ${A.tuners||0} 调谐器 · 约 ${tubes} 筒密音筒（${number(A.xp||0)} 经验），单件最多到 +${n*5}，先到先停。`
-   :'当前可用额度不足 1 段（至少需要 10 个调谐器和 1 个特级密音筒 / 4,500 经验）。';
+   ?`上限折合：最多 ${A.pieces||0} 胚 · ${A.tuners||0} 调谐器 · 约 ${tubes} 筒（${number(A.xp||0)} 经验），单件最多 +${n*5}，先到先停。`
+   :'可用额度不足 1 段（至少需要 10 个调谐器和 1 个特级密音筒 / 4,500 经验）。';
  }
  const kta=$('#keepTunerAvail');if(kta)kta.textContent=A.tuners||0;
  const kba=$('#keepTubeAvail');if(kba)kba.textContent=tubes;
  const sum=$('#autoFoldSummary');if(sum)sum.textContent=autoSummaryText();
- const label=S.running?(A.stopping?'正在停止':A.trial?'正在试按培养入口':'正在后台运行'):A.waiting?'正在只读检查':checked?(checked.openOnly?'背包已核对 · 仅试按':'背包已核对 · 待确认消耗'):A.error?'已停止':A.message?'本轮状态':A.ready?'等待检查 · 正式强化模式':'等待只读检查';
+ const label=S.running?(A.stopping?'正在停止':A.trial?'正在试按培养入口':'正在后台运行'):A.waiting?'正在只读检查':checked?(checked.openOnly?'背包已核对 · 可试按':'背包已核对 · 待确认消耗'):A.error?'已停止':A.message?'本轮状态':A.ready?'等待检查（正式模式）':'等待只读检查';
  let status=checked?`${checked.name} · ${checked.set} · ${checked.cost}C ${prettyMain(checked.main)}　${checked.info}`:A.message||
-  (A.waiting?'连续检查两次背包画面，不发送输入。':A.ready?'核对通过后仍需二次确认消耗，珍贵材料绝不会动。':'只读检查后可试按一次「培养」，0 消耗、不接管鼠标。');
+  (A.waiting?'连续核对两帧背包画面，不发送输入。':A.ready?'检查通过后仍需二次弹窗确认才投入材料。':'0 消耗核对背包，通过后可试按一次「培养」确认响应。');
  const signCls=A.error?'bad':busy||checked?'good':A.ready?'armed':'';
- el.innerHTML=`<div class="status-sign ${signCls}">${busy?'<i class="spinner"></i>':icon(A.error?'info':'health',22)}</div>
+ el.innerHTML=`<div class="status-sign ${signCls}">${busy?'<i class="spinner"></i>':icon(A.error?'info':'health',20)}</div>
   <div class="status-copy"><h3>${label} ${checked?'<small id="countdown"></small>':''}</h3><p>${esc(status)}</p></div>
   ${busy?`<button class="danger" data-a="stop" ${A.stopping?'disabled':''}>${icon('stop',15)}立即停止 · F8</button>`:
     `<button class="btn ${!checked?'prime':''}" data-a="preflight" ${canCheck()?'':'disabled'}>${icon('scan',15)}${checked?'重新检查':'只读检查'}</button>
     ${checked?`<button class="btn ${checked.openOnly?'prime':''}" data-a="trial" ${canTrial()?'':'disabled'}>只试按「培养」</button>`:''}
-    <button class="btn ${canSpend()?'prime':''}" data-a="confirmRun" ${canSpend()?'':'disabled'}>${icon('auto',15)}确认预算并启动</button>`}`;
+    <button class="btn ${canSpend()?'prime':''}" data-a="confirmRun" ${canSpend()?'':'disabled'}>${icon('auto',15)}确认并启动</button>`}`;
  if(checked)tickTicket();
 }
 
@@ -256,7 +260,7 @@ function progress(m){
  }
  if(m.pieces!==A.spent[0]&&!m.result)A.snapshot=null;
  A.spent=[m.pieces,m.tuners,m.xp];
- A.history.unshift({stamp:m.stamp,text:m.text+(m.result?' · '+(A.lastPlan?.scheme==='xw'?'小维 ':'')+fmt(m.result.preview.score)+' 分 · '+decisionText[m.result.decision]:'')});
+ A.history.unshift({stamp:m.stamp,text:m.text+(m.result?' · '+fmt(m.result.preview.score)+' 分 · '+decisionText[m.result.decision]:'')});
  if(A.history.length>100)A.history.length=100;
  A.message=m.text;
  paintRun();paintHistory();

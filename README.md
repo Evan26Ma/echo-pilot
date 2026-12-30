@@ -1,4 +1,4 @@
-# 声骸工坊 · Echo Pilot 2.2.1
+# 声骸工坊 · Echo Pilot 2.2.2
 
 Windows x64 离线桌面工具，支持声骸单件评分、截图识别、声骸库和配装比较。已有便携包时，解压到可写目录并双击 `EchoPilot.exe`，无需安装 Python 或登录。Git 仓库提供源码，构建方法见下文，版本记录见 [发行历史](https://github.com/Evan26Ma/echo-pilot/blob/main/HISTORY.md)。详细操作和游戏内准备见 [使用说明](使用说明.txt)，可导入的数据见 [导入说明](IMPORTS.md)。
 
