@@ -1,0 +1,17 @@
+[package]
+name = "echo-solver"
+version = "3.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+echo_app = {path = "crates/echo_app"}
+serde_json = "1"
+
+[profile.release]
+strip = true
+
+[workspace]
+members = ["crates/echo_app", "crates/echo_policy"]
+resolver = "2"
