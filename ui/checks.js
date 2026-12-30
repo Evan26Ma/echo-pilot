@@ -11,7 +11,7 @@ async function checkFrame(name){
  await document.fonts.ready;
  await pause(110);
  expect(!issues.length,'渲染错误 '+issues.join(' '));
- for(const selector of ['#bar','#main','#details','#modal[open]','.wrap','.stat-table','.profile','.auto-grid','#runBox','.action-row','.plan-banner','.section-head','.slots','.hero','.guide-actions']){
+ for(const selector of ['#bar','#main','#details','#modal[open]','.wrap','.stat-table','.profile','.auto-grid','.auto-target-bar','.guard-list','#runBox','.action-row','.plan-banner','.section-head','.slots','.hero','.guide-actions']){
    const el=$(selector);
    if(el&&el.clientWidth>0)expect(el.scrollWidth<=el.clientWidth+2,name+' 横向溢出 '+selector+' '+el.scrollWidth+'/'+el.clientWidth);
  }
@@ -230,6 +230,14 @@ async function testFlow(name){
      expect($('#sonata').value==='逆光跃彩之约'&&S.cost===1&&$('#autoMain').value==='攻击'&&canCheck()&&!canSpend(),'安娜逆光 1C 试按');
      changes.autoSlot({value:'1'});
      expect($('#sonata').value==='逆光跃彩之约'&&S.cost===3&&$('#autoMain').value==='热熔伤害加成'&&!A.ready&&!A.ticket,'安娜 3C 重置授权');
+     expect($$('.guard-item').length===3,'珍贵材料红线展示');
+     inputs.tubes({value:'4'});expect(A.xp===20000,'特级密音筒按 5000 经验换算');
+     $('[data-a="budgetMode"][data-v="keep"]').click();
+     inputs.tunerHave({value:'200'});inputs.tunerKeep({value:'150'});
+     inputs.tubeHave({value:'30'});inputs.tubeKeep({value:'20'});
+     expect(A.tuners===50&&A.xp===50000,'按至少保留自动算可用上限');
+     actions.minimal();
+     expect(A.budgetMode==='max'&&A.pieces===1&&A.tuners===10&&A.xp===4500,'重置只试一段恢复默认上限');
    }
  }else if(name==='small'){
    setRole('1610');setTeam(0);show('guide');

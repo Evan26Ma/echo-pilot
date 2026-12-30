@@ -287,6 +287,34 @@ kbd{background:var(--bg-elevated);border:1px solid var(--line-strong);border-rad
 .currentPick{gap:11px;padding-left:16px;border-left:1px solid var(--line-strong)}
 .currentPick>span{color:var(--muted);font-size:12.5px}
 .auto-grid{grid-template-columns:1.06fr .94fr}
+.auto-target-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px var(--space);background:linear-gradient(95deg,color-mix(in srgb,var(--el) 10%,var(--bg-elevated)),var(--bg-surface) 52%);border-left:3px solid var(--el);flex-wrap:wrap}
+.auto-role-info{display:flex;align-items:center;gap:12px;min-width:0}
+.auto-role-info .mini{width:42px;height:42px}
+.auto-target-selects{display:grid;grid-template-columns:minmax(118px,1fr) minmax(112px,1fr) minmax(145px,1.25fr);gap:10px;flex:1;max-width:560px;min-width:320px}
+.guard-list{display:grid;gap:7px;margin-bottom:14px}
+.guard-item{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:4px;background:var(--bg-input);border:1px solid var(--line)}
+.guard-item>div{min-width:0;flex:1}
+.guard-item b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.guard-item small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.guard-icon{width:24px;height:24px;border-radius:3px;display:grid;place-items:center;flex:none;background:rgba(236,110,104,.1);color:var(--alert);border:1px solid rgba(236,110,104,.24)}
+.guard-tag{flex:none;font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.guard-tag.off{color:#f5a9a4;background:rgba(236,110,104,.12);border:1px solid rgba(236,110,104,.32)}
+.guard-tag.manual{color:#f2cb96;background:rgba(232,166,86,.11);border:1px solid rgba(232,166,86,.32)}
+.budget-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;margin-bottom:10px;border-top:1px solid var(--line)}
+.budget-head>span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.budget-head b{font-size:13.5px;color:var(--ink)}
+.keep-grid{display:grid;gap:8px}
+.keep-row{display:grid;grid-template-columns:minmax(96px,.95fr) 1fr 1fr;gap:8px;align-items:end;padding:8px 10px;border-radius:4px;background:var(--bg-input);border:1px solid var(--line)}
+.keep-name{display:flex;flex-direction:column;gap:2px;padding-bottom:6px}
+.keep-name b{font-size:13px;color:var(--ink)}
+.keep-name strong{font:700 14px var(--num);color:var(--gold-2);font-variant-numeric:tabular-nums}
+.keep-pieces{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.keep-pieces label{max-width:190px;flex:1}
+.adv-xp-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.perm-card{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.perm-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.perm-title b{font-size:13px;color:var(--ink)}
+.perm-sub{margin:10px 0 0!important;padding:0 2px}
 .heading-row{justify-content:space-between;margin-bottom:12px}
 .heading-row.limits{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .auto-fold{margin-top:14px}
@@ -392,6 +420,7 @@ kbd{background:var(--bg-elevated);border:1px solid var(--line-strong);border-rad
  #runBox{gap:10px;padding:12px}
  .status-sign{height:36px;width:36px}
  .plan-banner .link{white-space:nowrap}
+ .auto-target-selects{max-width:none;min-width:0;width:100%}
  .role-select{font-size:12px;height:34px;padding:6px 8px}
  #vaultGrid.list-view .vault-card{grid-template-columns:minmax(145px,1fr) minmax(110px,.8fr) minmax(170px,1.8fr) 70px auto;gap:8px;padding:8px 10px}
 }
@@ -420,6 +449,9 @@ kbd{background:var(--bg-elevated);border:1px solid var(--line-strong);border-rad
  #runBox{position:static;flex-wrap:wrap}
  .status-sign{display:none}
  #runBox .status-copy{flex-basis:100%}
+ .keep-row{grid-template-columns:1fr 1fr}
+ .keep-name{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding-bottom:0}
+ .auto-target-selects{grid-template-columns:repeat(3,minmax(0,1fr))}
  #vaultGrid.list-view .vault-card{grid-template-columns:minmax(130px,1fr) minmax(120px,1.2fr) 68px auto}
  #vaultGrid.list-view .record-sub{display:none}
 }
