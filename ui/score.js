@@ -31,12 +31,13 @@ function statSelector(ix){
   const row=J.item.rows[ix]||[], [sid,amount]=row, used=J.item.rows.map(([i])=>i);
   const options=D.stats.map((s,i)=>used.includes(i)&&sid!==i?'':option(i,statName(i),sid)).join('');
   const vals=sid==null?[]:D.stats[sid].values;
-  return `<div class="stat-row ${sid==null?'off':''}"><span class="index">${ix+1}</span>
+  return `<div class="stat-item ${sid==null?'off':''}" id="stat-item-${ix}"><div class="stat-row ${sid==null?'off':''}"><span class="index">0${ix+1}</span>
     <select aria-label="副词条 ${ix+1}" data-change="stat" data-ix="${ix}" ${ix>used.length?'disabled':''}>
     <option value="">${ix>used.length?'尚未开启':'选择副词条'}</option>${options}</select>
     <select aria-label="数值 ${ix+1}" data-change="value" data-ix="${ix}" ${sid==null?'disabled':''}><option value="">选择档位</option>${vals.map(v=>option(v,val(sid,v),amount)).join('')}</select>
     <span class="weight" id="contrib-${ix}">—</span>
-    <button class="icon-btn" data-a="dropStat" data-v="${ix}" ${sid==null?'disabled':''} title="移除此条">${icon('x',15)}</button></div>`;
+    <button class="icon-btn" data-a="dropStat" data-v="${ix}" ${sid==null?'disabled':''} title="移除此条">${icon('x',14)}</button></div>
+    <div class="stat-meter"><i id="meter-${ix}"></i></div></div>`;
 }
 function itemInfo(){
  const item=J.item;
@@ -93,7 +94,7 @@ views.score=()=>{
       <button class="btn" data-a="photo">${icon('pic')}导入截图</button>
       <button class="btn prime" data-a="import">${icon('import')}小维 / JSON 导入</button></div></div>
     ${batchBar()}
-    <section class="panel meta-panel">${primaryBox()}</section>
+    <section class="panel meta-panel" style="--el:${elements[role().element]}">${primaryBox()}</section>
     <button class="score-brief" id="brief" data-a="jumpScore"></button>
     <div class="score-grid">
       <section class="panel editor">
@@ -211,29 +212,50 @@ function paintResult(){
      `<b>${J.error?'暂时无法计算':raw!=null?'外部原分 '+fmt(raw):'等待录入副词条'}</b><span>查看评分规则与目标 ${icon('down',15)}</span>`;
  }
  for(let i=0;i<5;i++){
-    const el=$('#contrib-'+i);if(!el)continue;
-    const n=q?.contributions?.[i];el.textContent=n==null?'—':'+'+fmt(n);el.classList.toggle('positive',n>0);
+    const el=$('#contrib-'+i),itemEl=$('#stat-item-'+i),meter=$('#meter-'+i);
+    const row=J.item.rows[i],sid=row?.[0],n=q?.contributions?.[i],maxC=sid!=null?q?.maxima?.[sid]:null;
+    if(el){el.textContent=n==null?'—':'+'+fmt(n);el.classList.toggle('positive',n>0)}
+    if(itemEl){
+      itemEl.classList.remove('tier-crit','tier-good','tier-dead');
+      if(row&&row[1]!=null&&n!=null){
+        if(n>0.005)itemEl.classList.add(sid<2?'tier-crit':'tier-good');
+        else itemEl.classList.add('tier-dead');
+      }
+    }
+    if(meter){
+      const fill=n>0.005&&maxC>0?Math.min(100,Math.max(10,Math.round(n/maxC*100))):0;
+      meter.style.width=fill+'%';
+    }
  }
  if(J.loading){box.innerHTML='<div class="empty"><i class="spinner"></i>正在计算评分和达标概率…</div>';return}
  if(!r){
-   box.innerHTML=`<div class="empty"><div class="echo-symbol">${icon('score',42)}</div>
+   box.innerHTML=`<div class="empty"><div class="echo-symbol">${icon('score',36)}</div>
      <h3>${J.error?'暂时无法计算':J.item.rows.length?'请选择词条的实际档位':raw==null?'这件声骸值得继续吗？':'外部单件原分 '+fmt(raw)}</h3>
      <p>${J.error?esc(J.error):J.item.rows.length?'补齐每条数值后自动评分。':raw==null?'按开出顺序填写副词条，或从评分卡、游戏截图导入。':'缺少副词条，仅保留外部分数。补齐数据后可重评。'}</p>
      ${!J.item.rows.length&&raw==null?'<button class="btn" data-a="blank">计算零级胚子成本</button>':''}
      <span class="muted">${esc(team().name)}　·　${esc(team().sub)}</span></div>`;
    return;
  }
- let cls=r.decision==='abandon'?'neg':'',full=selectedModel().value,decision=decisionText[r.decision];
+ const cls=r.decision==='abandon'?'neg':r.decision==='keep'?'keep':r.decision==='review'?'review':'';
+ const badgeLabel=r.decision==='upgrade'?'策略推荐':r.decision==='keep'?'已达目标':r.decision==='review'?'待核对':'建议止损';
+ const full=selectedModel().value,decision=decisionText[r.decision];
+ const ratio=Math.max(0,Math.min(1,q.score/full));
+ const arcLen=217.82,dashOffset=(arcLen*(1-ratio)).toFixed(2);
  let resource=r.resources;
  let tip=J.error?J.error:r.decision==='keep'?'已达到目标分，可保留并检查套装。':r.decision==='upgrade'?
    (J.item.rows.length===0?'从零级开始，每次只投入一个阶段。':'下一段预计需要 10 个调谐器和 '+[4500,12000,23500,39500,63500][J.item.rows.length].toLocaleString()+' 经验。'):
    J.item.rows.length===5?'已开满五条，未达到当前目标。':q.ceiling+.005<S.target?'即使余下词条全满，也难以达到目标。':'按当前资源偏好，下一步建议换胚。';
  box.innerHTML=`<div class="verdict ${cls}">
-     <div class="gauge" style="--fill:${Math.min(100,q.score/full*100)}%">
-       <div><b>${fmt(q.score)}</b><small>本地评分 / ${full}</small></div>
+     <div class="arc-gauge" aria-label="本地评分 ${fmt(q.score)} / ${full}">
+       <svg viewBox="0 0 140 120" aria-hidden="true">
+         <path class="arc-ticks" d="M 17.17 96.5 A 61 61 0 1 1 122.83 96.5"/>
+         <path class="arc-track" d="M 24.97 92 A 52 52 0 1 1 115.03 92"/>
+         <path class="arc-fill" d="M 24.97 92 A 52 52 0 1 1 115.03 92" stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}"/>
+       </svg>
+       <div class="arc-center"><b>${fmt(q.score)}</b><small>/ ${full} 分</small></div>
      </div>
-     <div><strong>${esc(decision)}</strong><p>${esc(tip)}</p>
-       ${raw!=null?`<span class="orig">外部原分　${fmt(raw)}</span>`:''}</div></div>
+     <div class="verdict-copy"><span class="verdict-tag"><i></i>${badgeLabel}</span><strong>${esc(decision)}</strong><p>${esc(tip)}</p>
+       ${raw!=null?`<span class="orig">外部原分 ${fmt(raw)}</span>`:''}</div></div>
    <div class="metric-row">
      <div><small>主词条分</small><b>${fmt(q.main_score)}</b></div>
      <div><small>本件理论上限</small><b>${fmt(Math.min(q.ceiling,full))}</b></div>
@@ -241,8 +263,8 @@ function paintResult(){
    </div>
    <div class="best"><small>本队副词条优先级</small><b>${esc(team().sub)}</b></div>
    ${resource?`<details class="estimate"><summary>从零级起每出一件达标声骸的平均消耗</summary><p>胚子 ${fmt(resource.echoes,1)} 件　·　调谐器 ${fmt(resource.tuners,1)} 个　·　特级密音筒 ${fmt(resource.tubes,1)} 个</p><small>含失败回收的长期均值，不能作为单轮预算。</small></details>`:''}
-   <div class="fit-actions"><button class="link" data-a="formula">查看计分规则 ${icon('chev',14)}</button>
-   ${J.item.rows.length?`<button class="link fit-link" data-a="suitable" ${J.pending?'disabled title="请先核对导入词条"':''}>${icon('guide',16)}这件适合谁？</button>`:''}</div>`;
+   <div class="fit-actions"><button class="link" data-a="formula">查看计分规则 ${icon('chev',13)}</button>
+   ${J.item.rows.length?`<button class="link fit-link" data-a="suitable" ${J.pending?'disabled title="请先核对导入词条"':''}>${icon('guide',15)}这件适合谁？</button>`:''}</div>`;
 }
 actions.blank=()=>queueScore(true);
 actions.jumpScore=()=>$('.analysis').scrollIntoView({block:'start',behavior:'smooth'});

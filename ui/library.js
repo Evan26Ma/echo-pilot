@@ -1,26 +1,31 @@
 'use strict';
-const L={q:'',role:'',cost:'',order:'recent',page:0,limit:24,items:new Map(),strict:false,erMin:0,erKey:''};
+const L={q:'',role:'',cost:'',order:'recent',layout:'grid',page:0,limit:24,items:new Map(),strict:false,erMin:0,erKey:''};
 const schemeName=p=>p.scheme==='team'?'配队优先级':p.scheme==='xw'?'小维权重':modelChoices(p).find(m=>m.key===p.scheme)?.title||'旧版预设';
 const findRecord=uid=>D.library.find(c=>c.uid===uid);
 const hdate=s=>String(s||'').replace('T',' ').slice(0,16).replaceAll('-','.');
 function libraryCard(r){
  const {item:a,plan:p,uid}=r,c=byId[p.role],t=D.plans[p.role].teams[p.team];
  const warn=reviewMessage(a,p);
- return `<article class="vault-card panel">
+ const ratio=r.full?r.total/r.full:-1;
+ const tier=ratio>=0.8?'tier-s':ratio>=0.65?'tier-a':'tier-b';
+ const pctW=ratio>=0?Math.min(100,Math.max(4,Math.round(ratio*100))):0;
+ const scoreHtml=`<strong>${fmt(r.total)}</strong><small>${r.full?' / '+r.full:'只有原分'}</small>${r.full?`<div class="score-rail"><i style="width:${pctW}%"></i></div>`:''}`;
+ return `<article class="vault-card panel ${tier}">
    <div class="record-head"><div class="mini" style="--el:${elements[c.element]}">${avatar(c,true)}</div>
      <div class="cut"><b title="${esc(a.name)}">${esc(a.name||c.name+'的声骸')}</b><small>${esc(c.name)} · ${esc(t.name)}</small></div>
-     <div class="record-score"><strong>${fmt(r.total)}</strong><small>${r.full?' / '+r.full:'只有原分'}</small></div></div>
+     <div class="record-score">${scoreHtml}</div></div>
    <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>
-       ${warn?`<i class="caution-text" title="${esc(warn)}">${icon('info',15)}</i>`:''}</div>
-   <div class="stat-chips">${a.rows.length?a.rows.map(([i,v])=>`<span class="${i<2?'crit':''}">${statName(i)} <b>${val(i,v)}</b></span>`).join(''):'<span>未录入副词条，暂不能重评</span>'}</div>
+       ${warn?`<i class="caution-text" title="${esc(warn)}">${icon('info',14)}</i>`:''}</div>
+   <div class="stat-chips">${a.rows.length?a.rows.map(([i,v])=>`<span class="${i<2?'crit':i===8?'eff':''}">${statName(i)} <b>${val(i,v)}</b></span>`).join(''):'<span>未录入副词条，暂不能重评</span>'}</div>
+   <div class="record-score list-score">${scoreHtml}</div>
    <div class="record-compare"><span title="${esc(a.source)}">${esc(a.source)}</span>
     <span>${a.score!=null?'外部原分 '+fmt(a.score)+' · ':''}${esc(schemeName(p))}</span></div>
    ${a.note?`<p class="record-note" title="${esc(a.note)}">${esc(a.note)}</p>`:''}
    <footer><small>${esc(hdate(r.created))}</small>
-    ${a.rows.length?`<button class="icon-btn" data-a="suitable" data-v="${uid}" title="这件适合谁？" aria-label="查询适用角色">${icon('guide',17)}</button>`:''}
+    ${a.rows.length?`<button class="icon-btn" data-a="suitable" data-v="${uid}" title="这件适合谁？" aria-label="查询适用角色">${icon('guide',15)}</button>`:''}
     <button class="link" data-a="rescore" data-v="${uid}" title="按当前角色与配队试算，原记录保留">换角色重评</button>
-    <button class="icon-btn" data-a="edit" data-v="${uid}" title="查看或编辑">${icon('pen',16)}</button>
-    <button class="icon-btn" data-a="remove" data-v="${uid}" title="移出声骸库">${icon('bin',16)}</button></footer>
+    <button class="icon-btn" data-a="edit" data-v="${uid}" title="查看或编辑">${icon('pen',15)}</button>
+    <button class="icon-btn" data-a="remove" data-v="${uid}" title="移出声骸库">${icon('bin',15)}</button></footer>
  </article>`;
 }
 function listCards(reset=false){
@@ -68,14 +73,16 @@ views.library=()=>{
    <button class="role-select" id="libRole" data-a="filterRole" aria-label="按角色筛选" ${roles.size?'':'disabled'}>${L.role?avatar(byId[L.role]):''}<span>${esc(byId[L.role]?.name||'全部角色')}</span>${icon('down',14)}</button>
    <select id="libCost" aria-label="按 COST 筛选">${option('','全部 COST',L.cost)}${[4,3,1].map(n=>option(n,n+'C',L.cost)).join('')}</select>
    <select id="libOrder" aria-label="排序方式">${choices({recent:'最近保存',ratio:'本地得分率 ↓',raw:'外部原分 ↓',cost:'COST ↓'},L.order)}</select>
+   <div class="view-switch" role="group" aria-label="声骸库视图切换"><button data-a="libLayout" data-v="grid" class="${L.layout==='grid'?'on':''}" title="卡片视图" aria-pressed="${L.layout==='grid'}">${icon('grid',14)}<span>卡片</span></button><button data-a="libLayout" data-v="list" class="${L.layout==='list'?'on':''}" title="紧凑列表" aria-pressed="${L.layout==='list'}">${icon('list',14)}<span>列表</span></button></div>
    <span id="countResults" class="muted"></span></div>
-   <div id="vaultGrid"></div><div id="libPages" class="pagination"></div>
+   <div id="vaultGrid" class="${L.layout==='list'?'list-view':''}"></div><div id="libPages" class="pagination"></div>
    <div class="page-note">${icon('info',14)}对比和挑选五件使用整个声骸库，列表筛选仅影响浏览。不同评分规则请先统一重评。</div>
  </div>`;
  listCards();
 };
 inputs.libQ=el=>{L.q=el.value;listCards(true)};
 actions.filterRole=()=>pickFace('filter',L.role);
+actions.libLayout=b=>{L.layout=b.dataset.v==='list'?'list':'grid';views.library()};
 for(const [id,key] of Object.entries({libCost:'cost',libOrder:'order'})){
  changes[id]=el=>{L[key]=el.value;listCards(true)};
 }

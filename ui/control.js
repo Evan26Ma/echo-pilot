@@ -70,8 +70,10 @@ function steps(){
   <li><b>正式强化前再检查材料</b><span>只用密音筒，清空已选材料，开启「阶段放入」和「强化并调谐」。保留默认 C 锁定、Z 弃置、Esc 返回。</span></li>
  </ol>
  <div class="notice caution">只试按「培养」无需勾选下方选项。工坊无法识别材料种类，自动操作有材料损耗和账号风险。</div>
- <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>准备正式强化，已核对筛选、材料和快捷键并了解风险</label>`;
+ <div class="ready-box"><label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>准备正式强化，已核对筛选、材料和快捷键并了解风险</label></div>`;
 }
+const autoMode=()=>S.running?'running':A.error?'error':A.ready?'armed':'readonly';
+const autoModeLabel=m=>({readonly:'只读安全 · 零消耗',armed:'消耗授权已开启',running:A.trial?'试按运行中':'后台运行中',error:'已安全停机'})[m];
 views.auto=()=>{
  const sig=[S.role,S.team,S.slot,S.cost,S.main,S.scheme,S.objective].join('-');
  if(sig!==A.signature){
@@ -79,15 +81,15 @@ views.auto=()=>{
    A.message='';A.error=false;
    if(A.ticket)invalidate();
  }
- const locked=S.running||A.waiting;
- $('#main').innerHTML=`<div class="wrap auto-wrap">
- <div class="section-head"><h2>后台强化 <em>实验功能</em></h2><span class="muted">切到鸣潮会停止　·　按住 <kbd>F8</kbd> 停止后续操作</span></div>
+ const locked=S.running||A.waiting,mode=autoMode();
+ $('#main').innerHTML=`<div class="wrap auto-wrap" data-mode="${mode}">
+ <div class="section-head"><div><h2>后台强化 <em>实验功能</em></h2><span class="mode-pill" id="autoModePill"><i></i>${autoModeLabel(mode)}</span></div><span class="muted">切到鸣潮会停止　·　按住 <kbd>F8</kbd> 停止后续操作</span></div>
  ${planBanner(isMatch()?`<div class="currentPick">${costBadge(S.cost)}<b>${esc(prettyMain(S.main))}</b><span>${esc(A.sonata)}</span></div>`:'<span class="caution-text">尚未选择有效槽位</span>')}
  <div class="auto-grid">
   <section class="panel"><fieldset ${locked?'disabled':''}>${autoFields()}</fieldset></section>
   <section class="panel"><fieldset ${locked?'disabled':''}>${steps()}</fieldset></section>
  </div>
- <div id="runBox" class="panel"></div>
+ <div id="runBox" class="panel" data-mode="${mode}"></div>
  <section class="panel log-panel" id="timeline"></section>
  </div>`;
  if(locked)$$('.plan-banner button').forEach(b=>b.disabled=true);
@@ -103,18 +105,22 @@ function estimateStages(){
 }
 function paintRun(){
  const el=$('#runBox');if(!el||S.view!=='auto')return;
- const checked=A.ticket,busy=S.running||A.waiting;
+ const checked=A.ticket,busy=S.running||A.waiting,mode=autoMode();
+ const wrap=$('.auto-wrap');if(wrap)wrap.dataset.mode=mode;
+ el.dataset.mode=mode;
+ const pill=$('#autoModePill');if(pill)pill.innerHTML='<i></i>'+autoModeLabel(mode);
  let n=estimateStages();
  $('#stageLimit').textContent=n?'若首件一直建议继续，预算最多到 +'+n*5+'。三项上限先到先停。':'至少需要 10 个调谐器和 4,500 经验。';
- const label=S.running?(A.stopping?'正在停止':A.trial?'正在试按培养入口':'正在后台运行'):A.waiting?'正在只读检查':checked?(checked.openOnly?'背包已核对 · 仅试按':'背包已核对'):A.error?'已停止':A.message?'本轮状态':'等待只读检查';
+ const label=S.running?(A.stopping?'正在停止':A.trial?'正在试按培养入口':'正在后台运行'):A.waiting?'正在只读检查':checked?(checked.openOnly?'背包已核对 · 仅试按':'背包已核对 · 待确认消耗'):A.error?'已停止':A.message?'本轮状态':A.ready?'等待检查 · 正式强化模式':'等待只读检查';
  let status=checked?`${checked.name} · ${checked.set} · ${checked.cost}C ${prettyMain(checked.main)}　${checked.info}`:A.message||
-  (A.waiting?'连续检查两次背包画面，不发送输入。':A.ready?'核对通过后仍需确认消耗。游戏无响应时将停止。':'只读检查后可试按一次「培养」。未授权消耗，不会接管鼠标。');
- el.innerHTML=`<div class="status-sign ${A.error?'bad':busy||checked?'good':''}">${busy?'<i class="spinner"></i>':icon(A.error?'info':'health',25)}</div>
+  (A.waiting?'连续检查两次背包画面，不发送输入。':A.ready?'核对通过后仍需二次确认消耗。游戏无响应时将自动停止。':'只读检查后可试按一次「培养」。未授权消耗，不会接管鼠标。');
+ const signCls=A.error?'bad':busy||checked?'good':A.ready?'armed':'';
+ el.innerHTML=`<div class="status-sign ${signCls}">${busy?'<i class="spinner"></i>':icon(A.error?'info':'health',22)}</div>
   <div class="status-copy"><h3>${label} ${checked?'<small id="countdown"></small>':''}</h3><p>${esc(status)}</p></div>
-  ${busy?`<button class="danger" data-a="stop" ${A.stopping?'disabled':''}>${icon('stop')}立即停止 · F8</button>`:
-    `<button class="btn ${!checked?'prime':''}" data-a="preflight" ${canCheck()?'':'disabled'}>${icon('scan')}${checked?'重新检查':'只读检查'}</button>
+  ${busy?`<button class="danger" data-a="stop" ${A.stopping?'disabled':''}>${icon('stop',15)}立即停止 · F8</button>`:
+    `<button class="btn ${!checked?'prime':''}" data-a="preflight" ${canCheck()?'':'disabled'}>${icon('scan',15)}${checked?'重新检查':'只读检查'}</button>
     ${checked?`<button class="btn ${checked.openOnly?'prime':''}" data-a="trial" ${canTrial()?'':'disabled'}>只试按「培养」</button>`:''}
-    <button class="btn ${canSpend()?'prime':''}" data-a="confirmRun" ${canSpend()?'':'disabled'}>${icon('auto')}确认预算并启动</button>`}`;
+    <button class="btn ${canSpend()?'prime':''}" data-a="confirmRun" ${canSpend()?'':'disabled'}>${icon('auto',15)}确认预算并启动</button>`}`;
  if(checked)tickTicket();
 }
 

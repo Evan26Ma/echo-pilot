@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("声骸工坊 · Echo Pilot")]
 [assembly: AssemblyProduct("Echo Pilot")]
 [assembly: AssemblyDescription("鸣潮角色配装、声骸评分和窗口强化助手")]
-[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 internal class Pilot : Form {
     const string Url = "https://pilot.local/index.html";
     static readonly string Dir = AppDomain.CurrentDomain.BaseDirectory;
@@ -46,7 +46,7 @@ internal class Pilot : Form {
         Environment.SetEnvironmentVariable("PYTHONUTF8","1");
         Text="声骸工坊   ·   Echo Pilot";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        BackColor=Color.FromArgb(16,19,26);
+        BackColor=Color.FromArgb(9,11,15);
         ui.DefaultBackgroundColor=BackColor;
         ui.Dock=DockStyle.Fill;
         ui.AllowExternalDrop=false;
@@ -156,7 +156,7 @@ internal class Pilot : Form {
     }
     async void OnOpen(object sender,EventArgs e) {
         try {
-            int on=1, tint=0x001a1310;
+            int on=1, tint=0x000F0B09;
             DwmSetWindowAttribute(Handle,20,ref on,4);
             DwmSetWindowAttribute(Handle,35,ref tint,4);
             StartEngine();

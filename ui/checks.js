@@ -110,6 +110,11 @@ async function testFlow(name){
    expect(D.library.length===6&&J.batch.every(x=>x.saved),'批量保存');
    clearDraft();show('library');
    expect($$('.vault-card').length===6,'声骸库卡片');
+   $('[data-a="libLayout"][data-v="list"]').click();
+   expect($('#vaultGrid').classList.contains('list-view')&&$$('.vault-card').length===6,'声骸库紧凑列表模式');
+   expect($('#vaultGrid').scrollWidth<=$('#vaultGrid').clientWidth+2,'声骸库列表横向溢出');
+   $('[data-a="libLayout"][data-v="grid"]').click();
+   expect(!$('#vaultGrid').classList.contains('list-view'),'声骸库切回卡片模式');
    L.q='解形煞';listCards(true);expect($$('.vault-card').length===1,'库内筛选');
    L.q='';listCards(true);
    await actions.compare();expect($$('.ranking').length===1,'同槽位重评');

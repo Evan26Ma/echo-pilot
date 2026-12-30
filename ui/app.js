@@ -14,7 +14,7 @@ const actions={},changes={},inputs={},views={},pending=new Map(),issues=[];
 let rid=0, D, byId, sets, toastId, prefTimer;
 const S={view:'guide',role:'1213',team:0,slot:0,cost:4,main:'暴击',scheme:'xw',target:35,objective:'tuner',
          q:'',element:'',starOnly:false,starred:[],male:false,teams:{},slotMains:[],busy:'',running:false};
-const elements={冷凝:'#8bceff',热熔:'#ff947b',导电:'#c3a3ff',气动:'#7edac2',衍射:'#f4cc7f',湮灭:'#f194b9'};
+const elements={冷凝:'#6fc4f5',热熔:'#f57b62',导电:'#b78bfa',气动:'#5fd4b2',衍射:'#eed078',湮灭:'#e579a8'};
 const objectives={tuner:'省调谐器',tube:'省密音筒',base:'省胚子',mix:'综合消耗'};
 const paths={
  guide:'M4 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M10 9a3.5 3.5 0 1 0-.01 0M17 4.3a3.5 3.5 0 0 1 0 6.5M18 14q3 0 3 5',
@@ -37,6 +37,7 @@ const paths={
  check:'M4 12l5 5L20 6',clock:'M12 21a9 9 0 1 1 .01 0M12 7v5l4 3',
  bars:'M4 19v-5m5 5V8m6 11V4m5 15v-8',spark:'M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2',
  stop:'M5 5h14v14H5z',undo:'M9 4L3 10l6 6M3 10h11a6 6 0 0 1 0 12',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M4 6h16M4 12h16M4 18h16',
  冷凝:'M12 2v20M4 7l16 10M4 17L20 7M9 4l3 3 3-3M9 20l3-3 3 3',
  热熔:'M12 2c2 6-4 6-4 10-2-1-2-2-2-3-6 15 16 17 13 4-1-4-3-7-7-11zM12 13q-5 5 0 8 5-3 0-8',
  导电:'M14 2L4 14h7l-1 8 10-13h-7z',
@@ -140,9 +141,9 @@ function loadPlan(p){
 }
 function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slot].includes(S.main)}
 function drawHeader(){
-  $('#bar').innerHTML=`<div class="brand">${logo}<div>声骸工坊<small>ECHO PILOT</small></div></div>
-    <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,19)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
-    <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':'<span class="online"><i></i>本地运行</span>'}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',19)}</button></div>`;
+  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.1</span></div></div>
+    <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
+    <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':'<span class="online"><i></i>本地引擎</span>'}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
 function show(view=S.view){
   if(S.running&&view!=='auto')return flash('结束当前强化后再切换页面，按 F8 可停止',true);
@@ -185,35 +186,36 @@ function showGuide(){
   const c=role(),t=team(),fav=S.starred.includes(c.id);
   const current=S.slot;
   const mates=t.members.filter(id=>id!==S.role).map(id=>member(byId[id])).join('<i class="plus">+</i>');
+  const subChips=String(t.sub||'').split(/\s*>\s*/).filter(Boolean).map((item,i)=>`<span class="priority-chip ${i===0?'top':''}">${esc(item)}</span>`).join('<i>›</i>');
   $('#details').innerHTML=`<section class="hero" style="--el:${elements[c.element]}">
-    <div class="dial"></div><div class="tracks"></div>
+    <div class="hero-accent"></div><div class="hero-ruler"></div>
     <img class="portrait" decoding="async" alt="${esc(c.name)}立绘" src="${art(S.male&&c.malePortrait||c.portrait)}">
     <div class="heroText">
-      <div class="affinity">${icon(c.element,19)} <b>${c.element}</b><i></i>${esc(c.weapon)}<i></i><span class="stars">${'★'.repeat(c.rarity)}</span></div>
-      <div class="title-row"><h1 class="${c.name.length>4?'longname':''}">${esc(c.name)}</h1><button class="icon-btn star ${fav?'gold':''}" data-a="favorite" title="${fav?'取消收藏':'收藏角色'}">${icon('star',21)}</button></div>
+      <div class="affinity">${icon(c.element,17)} <b>${c.element}</b><i></i>${esc(c.weapon)}<i></i><span class="stars">${'★'.repeat(c.rarity)}</span></div>
+      <div class="title-row"><h1 class="${c.name.length>4?'longname':''}">${esc(c.name)}</h1><button class="icon-btn star ${fav?'gold':''}" data-a="favorite" title="${fav?'取消收藏':'收藏角色'}">${icon('star',18)}</button></div>
       <div class="modes">${teams().map((x,i)=>`<button data-a="team" data-v="${i}" class="${i===S.team?'on':''}" title="${esc(x.members.map(k=>byId[k].name).join(' · '))}">${esc(x.name)}</button>`).join('')}</div>
       <div class="mates"><span>推荐队友</span>${mates||'待补充'}</div>
     </div>
-    <button class="cite" data-a="details">${esc(t.source)} ${icon('info',15)}</button>
+    <button class="cite" data-a="details">${esc(t.source)} ${icon('info',14)}</button>
   </section>
   <div class="guide-body">
-    <div class="guide-intro"><div class="reason"><h3>${icon('guide',18)}配队思路</h3><p>${esc(t.why)}</p></div>
+    <div class="guide-intro"><div class="reason"><h3>${icon('guide',16)}配队思路</h3><p>${esc(t.why)}</p></div>
       <div class="sonata">${t.firstId?`<div class="orb"><img alt="" src="${art('echoes/'+t.firstId+'.webp')}"></div>`:''}
       <div><h3>${esc(t.set.replaceAll('×',' ×'))}</h3><p>首位　<b>${t.firstCost}C</b> ${esc(t.first)}</p>
-      <button class="link" data-a="details">合鸣与技能效果 ${icon('chev',14)}</button></div></div></div>
-    <div class="loadout-head"><h2>声骸配置 <em>${t.layout}</em></h2>${S.role==='1213'&&S.team===0?'<button class="link" data-a="practice">'+icon('spark',15)+' 用 7 件样例试配 '+icon('chev',14)+'</button>':'<span>选择要评分或强化的槽位</span>'}</div>
-    <div class="slots">${t.slots.map(([k],i)=>`<button data-a="slot" data-v="${i}" class="slot c${k} ${current===i&&isMatch()?'chosen':''}" aria-pressed="${current===i&&isMatch()}">
+      <button class="link" data-a="details">合鸣与技能效果 ${icon('chev',13)}</button></div></div></div>
+    <div class="loadout-head"><h2>声骸配置 <em>${t.layout}</em></h2>${S.role==='1213'&&S.team===0?'<button class="link" data-a="practice">'+icon('spark',14)+' 用 7 件样例试配 '+icon('chev',13)+'</button>':'<span>选择要评分或强化的槽位</span>'}</div>
+    <div class="slots">${t.slots.map(([k],i)=>`<button data-a="slot" data-v="${i}" class="slot c${k} ${i===t.lead?'lead-slot':''} ${current===i&&isMatch()?'chosen':''}" aria-pressed="${current===i&&isMatch()}">
         <div>${costBadge(k)}<span>${i===t.lead?'首位技能':'槽位 '+(i+1)}</span></div>
         <strong>${esc(prettyMain(S.slotMains[i]))}</strong>
         <small>${t.options[i].filter(m=>m!==S.slotMains[i]).map(prettyMain).map(esc).join(' / ')||'满级 '+mainMax(k,S.slotMains[i])}</small>
       </button>`).join('')}</div>
-    <div class="priority"><div><small>副词条优先级</small><b>${esc(t.sub).replaceAll('&gt;','<i>›</i>')}</b></div>
+    <div class="priority"><div><small>副词条优先级</small><b class="priority-trail">${subChips||esc(t.sub)}</b></div>
     <div><small>共鸣效率参考</small><b>${esc(t.energy)}</b></div></div>
   </div>
   <div class="guide-actions"><div class="pick-slot">${costBadge(t.slots[current][0])}
     <select id="slotMain" class="minimal" aria-label="主词条选择">${t.options[current].map(m=>option(m,prettyMain(m),S.slotMains[current])).join('')}</select>
     <span class="muted">+25　${mainMax(t.slots[current][0],S.slotMains[current])}</span></div>
-    <button class="btn" data-a="toAuto">${icon('auto')}后台强化</button><button class="btn prime" data-a="toScore">声骸评分 ${icon('arrow')}</button>
+    <button class="btn" data-a="toAuto">${icon('auto',15)}后台强化</button><button class="btn prime" data-a="toScore">${icon('score',15)}声骸评分</button>
   </div>`;
 }
 views.guide=()=>{
@@ -256,7 +258,7 @@ actions.details=()=>{
     <details><summary>${esc(t.source)}与资料来源</summary><p>${t.inferred?'部分建议由套装效果和队友机制推导。':'来自小维公开攻略图的整理。'} 评分权重来自独立的角色快照，分数不直接计算整队伤害。</p>
     ${t.sources.map(x=>`<p class="source-url">${esc(decodeURI(x))}</p>`).join('')}</details>`);
 };
-actions.about=()=>openModal('声骸工坊 · Echo Pilot 2',`<h3>选角色，选配队，再选槽位</h3>
+actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.1',`<h3>选角色，选配队，再选槽位</h3>
 <p>头像区支持中文、拼音、外号、武器搜索，点击星标收藏角色。漂泊者的不同属性单独保存队伍。队友头像可以切过去查看搭配。</p>
 <h3>如何判断这件声骸</h3><p>小维换算按角色、COST 和主词条计分。切队会切换适用套装和主词条，通用权重可能不变。局部有对应流派、共鸣链的 Wuwa 预设，可在评分页切换。目标分与资源偏好交给本机 Echo Studio 引擎求解。只有外部分数时会保留原分。</p>
 <h3>后台强化仍属实验功能</h3><p>先按页面说明筛选，检查结果与预算后才能手动启动。客户端可能忽略后台消息。使用第三方自动操作存在资源损失及账号风险，请先了解游戏规则。按住 F8 停止后续操作，已提交的操作无法撤回。</p>
