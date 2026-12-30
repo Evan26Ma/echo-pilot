@@ -360,14 +360,15 @@ summary{color:var(--soft);font-size:13px;cursor:pointer}
 #tourLayer{position:fixed;inset:0;z-index:30;pointer-events:none}
 .tour-blocker{position:fixed;inset:0;z-index:30;pointer-events:auto;background:transparent}
 .tour-spot{position:fixed;z-index:31;pointer-events:none;border:2px solid var(--gold);border-radius:5px;box-shadow:0 0 0 9999px rgba(4,6,10,.74),0 0 0 4px rgba(223,194,134,.16);transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
-.tour-card{position:fixed;z-index:32;pointer-events:auto;width:min(362px,calc(100vw - 24px));background:var(--bg-surface);border:1px solid var(--gold-line);border-top:2px solid var(--gold);border-radius:6px;padding:15px 16px 14px;box-shadow:0 22px 60px rgba(0,0,0,.8);display:flex;flex-direction:column;gap:10px}
+.tour-card{position:fixed;z-index:32;pointer-events:auto;width:min(404px,calc(100vw - 24px));background:var(--bg-surface);border:1px solid var(--gold-line);border-top:2px solid var(--gold);border-radius:6px;padding:15px 16px 14px;box-shadow:0 22px 60px rgba(0,0,0,.8);display:flex;flex-direction:column;gap:10px}
 .tour-top{display:flex;align-items:center;gap:8px}
 .tour-badge{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--num);color:var(--gold-2);background:var(--gold-dim);border:1px solid rgba(223,194,134,.32);border-radius:3px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tour-badge i{width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
-.tour-dots{display:flex;gap:4px;margin-right:auto;margin-left:4px}
-.tour-dots span{width:12px;height:3px;border-radius:2px;background:#262d3c}
-.tour-dots span.done{background:rgba(223,194,134,.45)}
-.tour-dots span.on{width:20px;background:var(--gold)}
+.tour-dots{display:flex;gap:3px;margin-right:auto;margin-left:2px;align-items:center}
+.tour-dots button{width:9px;height:5px;border-radius:2px;background:#262d3c;padding:0}
+.tour-dots button:hover{background:#4c576e}
+.tour-dots button.done{background:rgba(223,194,134,.45)}
+.tour-dots button.on{width:18px;background:var(--gold)}
 .tour-card h3{font:700 15px/1.35 var(--display);color:var(--ink)}
 .tour-card p{font-size:12.5px;line-height:1.68;color:var(--soft)}
 .tour-tip{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:4px;background:var(--bg-input);border:1px solid var(--line);font-size:12px;line-height:1.55;color:var(--muted)}

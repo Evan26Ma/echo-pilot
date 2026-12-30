@@ -20,6 +20,7 @@ const paths={
  guide:'M4 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M10 9a3.5 3.5 0 1 0-.01 0M17 4.3a3.5 3.5 0 0 1 0 6.5M18 14q3 0 3 5',
  score:'M3 14a9 9 0 1 1 18 0v4H3zM12 14l5-6M7 10h.1M12 7h.1M17 13h.1',
  library:'M3 6l9-4 9 4-9 4zM3 11l9 4 9-4M3 16l9 4 9-4',
+ layers:'M12 2L2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
  auto:'M8 5v14l11-7zM4 5v14',
  search:'M16 16l5 5M10.5 18a7.5 7.5 0 1 0-.01 0',
  star:'M12 2l3 6.4 7 .9-5.1 5L18 21l-6-3.2L6 21l1.1-6.7L2 9.3l7-.9z',
@@ -141,7 +142,7 @@ function loadPlan(p){
 }
 function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slot].includes(S.main)}
 function drawHeader(){
-  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.2.0</span></div></div>
+  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.2.1</span></div></div>
     <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
     <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':`<button data-a="tour" class="tour-btn" title="手把手带你走一遍主流程">${icon('compass',14)}<span>新手引导</span></button><span class="online"><i></i>本地引擎</span>`}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
@@ -258,7 +259,7 @@ actions.details=()=>{
     <details><summary>${esc(t.source)}与资料来源</summary><p>${t.inferred?'部分建议由套装效果和队友机制推导。':'来自小维公开攻略图的整理。'} 评分权重来自独立的角色快照，分数不直接计算整队伤害。</p>
     ${t.sources.map(x=>`<p class="source-url">${esc(decodeURI(x))}</p>`).join('')}</details>`);
 };
-actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.2.0',`<h3>常用快捷键</h3>
+actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.2.1',`<h3>常用快捷键</h3>
 <p><kbd>Ctrl + V</kbd> 直接粘贴剪贴板截图（支持 Win+Shift+S / 微信 / QQ / 复制的图片文件）在本地识别并评分，在角色配装、声骸评分、声骸库与导入弹窗均可直接触发；在评分页未选中输入框时也支持直接粘贴小维文本或 JSON。<br>
 <kbd>Ctrl + U</kbd> 快速选择本地截图文件上传识别。<br>
 <kbd>F8</kbd> 后台强化运行中立即停止后续操作。<br>

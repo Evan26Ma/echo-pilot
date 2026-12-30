@@ -138,6 +138,10 @@ async function testFlow(name){
    expect(D.library.length===6&&J.batch.every(x=>x.saved),'批量保存');
    clearDraft();show('library');
    expect($$('.vault-card').length===6&&$('.record-score strong').textContent===fmt(D.library[0].xwScore),'声骸库卡片显示小维分数');
+   expect($('#librarySelection').hidden,'未勾选时隐藏多选操作栏');
+   const firstBox=$('[data-change="libSelect"]');firstBox.checked=true;changes.libSelect(firstBox);
+   expect(!$('#librarySelection').hidden&&$('#librarySelection').innerText.includes('已勾选 1 件'),'勾选声骸后弹出多选操作栏');
+   actions.clearSelection();expect($('#librarySelection').hidden,'取消勾选后收起多选栏');
    $('[data-a="libLayout"][data-v="list"]').click();
    expect($('#vaultGrid').classList.contains('list-view')&&$$('.vault-card').length===6,'声骸库紧凑列表模式');
    expect($('#vaultGrid').scrollWidth<=$('#vaultGrid').clientWidth+2,'声骸库列表横向溢出');
@@ -162,6 +166,9 @@ async function testFlow(name){
    expect(S.view==='groups'&&D.groups.length===1,'保存组合');
    await actions.openGroup({dataset:{v:D.groups[0].uid}});
    expect($('.group-page')&&$$('.group-piece').length===5,'打开组合并重算');
+   const secondUid=G.uids[1];
+   await actions.groupLead({dataset:{v:secondUid}});
+   expect(G.uids.length===5&&G.uids[0]===secondUid,'设为首位仅调整顺序不删件');
    const old=D.groups[0].uid;D.groups=await send('deleteGroup',{uid:old});views.groups();
    expect(!D.groups.length&&$('.empty'),'删除组合保留声骸');
  }else if(name==='pick'){

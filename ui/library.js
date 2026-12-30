@@ -11,9 +11,9 @@ function libraryCard(r){
  const pctW=Math.min(100,Math.max(0,(score||0)*2));
  const scoreHtml=grade?`<small>小维 · ${grade.label}</small><strong>${fmt(score)}</strong><div class="score-rail"><i style="width:${pctW}%"></i></div>`:
    `<small>${a.score==null?'待补全':'仅原分'}</small><strong>${fmt(a.score)}</strong>`;
- return `<article class="vault-card panel ${tier}">
-   <label class="select-card"><input type="checkbox" data-change="libSelect" data-v="${uid}" ${L.selected.has(uid)?'checked':''} aria-label="选择 ${esc(a.name||'声骸')}"></label>
-   <div class="record-head"><div class="mini" style="--el:${elements[c.element]}">${avatar(c,true)}</div>
+ const picked=L.selected.has(uid);
+ return `<article class="vault-card panel ${tier}${picked?' picked':''}">
+   <div class="record-head"><label class="select-card" title="勾选以加入组合或批量删除"><input type="checkbox" data-change="libSelect" data-v="${uid}" ${picked?'checked':''} aria-label="选择 ${esc(a.name||'声骸')}"></label><div class="mini" style="--el:${elements[c.element]}">${avatar(c,true)}</div>
      <div class="cut"><b title="${esc(a.name)}">${esc(a.name||c.name+'的声骸')}</b><small>${esc(c.name)} · ${esc(t.name)}</small></div>
      <div class="record-score">${scoreHtml}</div></div>
    <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>${ownerBadge(a)}
@@ -29,7 +29,19 @@ function libraryCard(r){
     <button class="icon-btn" data-a="remove" data-v="${uid}" title="移出声骸库">${icon('bin',15)}</button></footer>
  </article>`;
 }
+function paintSelection(){
+ const bar=$('#librarySelection');if(!bar)return;
+ for(const id of [...L.selected])if(!findRecord(id))L.selected.delete(id);
+ const n=L.selected.size;
+ bar.hidden=n===0;
+ if(!n)return;
+ bar.innerHTML=`<span>已勾选 <b>${n}</b> 件${n>5?' <small class="caution-text">（组合最多选 5 件）</small>':''}</span>
+  <button class="btn prime" data-a="selectedGroup" ${n<1||n>5?'disabled':''}>${icon('layers',14)}组合评分</button>
+  <button class="danger" data-a="selectedDelete">删除所选</button>
+  <button class="link" data-a="clearSelection">取消勾选</button>`;
+}
 function listCards(reset=false){
+ paintSelection();
  const q=cleanName(L.q);
  const list=D.library.filter(c=>{
    if((L.role&&c.plan.role!==L.role)||(L.cost&&c.plan.cost!==+L.cost)||(L.owner&&c.item.owner!==L.owner))return false;
@@ -77,9 +89,9 @@ views.library=()=>{
    <select id="libOrder" aria-label="排序方式">${choices({recent:'最近保存',ratio:'小维评分 ↓',raw:'外部原分 ↓',cost:'COST ↓'},L.order)}</select>
    <div class="view-switch" role="group" aria-label="声骸库视图切换"><button data-a="libLayout" data-v="grid" class="${L.layout==='grid'?'on':''}" title="卡片视图" aria-pressed="${L.layout==='grid'}">${icon('grid',14)}<span>卡片</span></button><button data-a="libLayout" data-v="list" class="${L.layout==='list'?'on':''}" title="紧凑列表" aria-pressed="${L.layout==='list'}">${icon('list',14)}<span>列表</span></button></div>
    <span id="countResults" class="muted"></span></div>
-   <div class="library-selection" id="librarySelection"><span>已选 <b>${L.selected.size}</b> 件</span><button class="btn prime" data-a="selectedGroup" ${L.selected.size?'':'disabled'}>组合评分</button><button class="btn danger" data-a="selectedDelete" ${L.selected.size?'':'disabled'}>删除所选</button><button class="link" data-a="clearSelection">清除选择</button></div>
+   <div class="library-selection" id="librarySelection" hidden></div>
    <div id="vaultGrid" class="${L.layout==='list'?'list-view':''}"></div><div id="libPages" class="pagination"></div>
-   <div class="page-note">${icon('info',14)}卡片按各记录的角色显示小维单件分。对比和挑选五件按当前角色重算，使用整个声骸库。</div>
+   <div class="page-note">${icon('info',14)}卡片按各记录的角色显示小维单件分。勾选卡片左侧选框可「组合评分」或批量删除；对比与挑五件使用整个声骸库。</div>
  </div>`;
  listCards();
 };
@@ -90,12 +102,27 @@ for(const [id,key] of Object.entries({libCost:'cost',libOrder:'order'})){
  changes[id]=el=>{L[key]=el.value;listCards(true)};
 }
 changes.libOwner=el=>{L.owner=el.value;listCards(true)};
-changes.libSelect=el=>{if(el.checked)L.selected.add(el.dataset.v);else L.selected.delete(el.dataset.v);listCards()};
+changes.libSelect=el=>{if(el.checked)L.selected.add(el.dataset.v);else L.selected.delete(el.dataset.v);el.closest('.vault-card')?.classList.toggle('picked',el.checked);paintSelection()};
 actions.clearSelection=()=>{L.selected.clear();listCards()};
 actions.selectedGroup=()=>{if(L.selected.size<1||L.selected.size>5)return flash('组合请选择 1 至 5 件',true);openNewGroup([...L.selected])};
-actions.selectedDelete=async()=>{const ids=[...L.selected];if(!ids.length)return;if(!confirm('删除所选 '+ids.length+' 件声骸？组合中的引用会留下空位。'))return;const r=await send('deleteMany',{uids:ids});D.library=D.library.filter(c=>!ids.includes(c.uid));L.selected.clear();if(r.groups)D.groups=r.groups;views.library();flash('已删除 '+ids.length+' 件声骸',false,'<button class="link" data-a="undoMany" data-v="'+r.token+'">撤销</button>',9000)};
+actions.selectedDelete=()=>{
+ const ids=[...L.selected];if(!ids.length)return;
+ openModal('删除所选声骸？',`<p>即将从声骸库移出 <b>${ids.length}</b> 件声骸。已保存组合中的对应位置会留下空位，删除后可在提示条上撤销。</p>`,
+  closeButton+`<button class="danger" data-a="doSelectedDelete">确认删除 ${ids.length} 件</button>`);
+};
+actions.doSelectedDelete=async b=>{
+ const ids=[...L.selected];if(!ids.length)return;
+ b.disabled=true;
+ try{
+  const r=await send('deleteMany',{uids:ids});
+  D.library=D.library.filter(c=>!ids.includes(c.uid));L.selected.clear();
+  if(r.groups)D.groups=r.groups;
+  closeModal();views.library();
+  flash('已删除 '+ids.length+' 件声骸',false,'<button class="link" data-a="undoMany" data-v="'+r.token+'">撤销</button>',9000);
+ }finally{b.disabled=false}
+};
 actions.undoMany=async b=>{const r=await send('restoreMany',{token:b.dataset.v});D.library=[...r.cards,...D.library];D.groups=r.groups;L.selected.clear();views.library();flash('已恢复 '+r.cards.length+' 件声骸')};
-actions.clearFilters=()=>{Object.assign(L,{role:'',cost:'',q:'',page:0});views.library()};
+actions.clearFilters=()=>{Object.assign(L,{role:'',cost:'',owner:'',q:'',page:0});views.library()};
 actions.libPage=b=>{L.page+=+b.dataset.v;listCards();$('#main').scrollTop=0};
 function openCard(uid,p=null){
  const card=findRecord(uid);if(!card)return;

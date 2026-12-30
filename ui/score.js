@@ -47,17 +47,24 @@ function statSelector(ix){
     <button class="icon-btn" data-a="dropStat" data-v="${ix}" ${sid==null?'disabled':''} title="移除此条">${icon('x',14)}</button></div>
     <div class="stat-meter"><i id="meter-${ix}"></i></div></div>`;
 }
+function metaSummaryText(item=J.item){
+ const parts=[item.name,item.set,ownerText(item),item.score!=null?'原分 '+fmt(item.score):'',item.note?'含备注':''].filter(Boolean);
+ return parts.length?parts.join(' · '):'选填，保存或挑五件时可补充';
+}
 function itemInfo(){
  const item=J.item;
- const summaryParts=[item.name,item.set,item.score!=null?'原分 '+fmt(item.score):'',item.note?'含备注':''].filter(Boolean);
  const shouldOpen=J.metaOpen||J.pending||!!reviewMessage(item);
  return `<details class="fold-panel meta-fold" id="metaFold" ${shouldOpen?'open':''}>
-   <summary><span><b>声骸名称与套装</b><small>${esc(summaryParts.length?summaryParts.join(' · '):'选填，保存或挑五件时可补充')}</small></span><span class="fold-cue">展开 ${icon('down',12)}</span></summary>
+   <summary><span><b>声骸详情与归属</b><small id="metaSummary">${esc(metaSummaryText(item))}</small></span><span class="fold-cue">展开 ${icon('down',12)}</span></summary>
    <div class="fold-body">
      <div class="record-fields"><label>声骸名称<input id="echoName" list="echoNames" autocomplete="off" maxlength="48" placeholder="选填，如 ${esc(team().first||'角')}" value="${esc(item.name)}"></label>
      <label>实际合鸣<select id="echoSet">${option('','未填写套装',item.set)}${item.set&&!sets[item.set]?option(item.set,item.set,item.set):''}
      ${[...Object.keys(sets)].sort((a,b)=>Number(team().parts.some(p=>p.name===b))-Number(team().parts.some(p=>p.name===a))).map(k=>option(k,k+(team().parts.some(p=>p.name===k)?' · 推荐':''),item.set)).join('')}</select></label>
      <label>外部原分<input type="number" step="0.01" min="0" max="10000" id="original" placeholder="选填" value="${esc(item.score)}"></label></div>
+     <div class="owner-fields">
+      <label>声骸归属<select id="itemOwner" aria-label="声骸归属">${choices(ownerTitles,item.owner)}</select></label>
+      <label>自定义标记<input id="itemLabel" value="${esc(item.label)}" maxlength="24" placeholder="如主号、好友名（选填）" aria-label="自定义标记"></label>
+     </div>
      <label class="remark-field">备注（可选）<input id="remark" type="text" maxlength="120" value="${esc(item.note)}" placeholder="记录来源、保留理由等"></label>
    </div>
  </details>`;
@@ -124,14 +131,13 @@ views.score=()=>{
         ${!J.item.rows.length?'<div class="quick-paste-hint">'+icon('pic',15)+'<span>懒得手选？直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴游戏截图，或点上方「读取鸣潮窗口」自动填表。</span></div>':''}
         ${itemInfo()}
         <div id="review">${reviewBox()}</div>
-        <div class="save-row ownership">
-          <select id="itemOwner" aria-label="声骸归属">${choices(ownerTitles,J.item.owner)}</select>
-          <input id="itemLabel" value="${esc(J.item.label)}" maxlength="24" placeholder="标记，如主号、好友名" aria-label="自定义标记">
-          <button class="btn" id="saveBtn" data-a="save">${icon('library',15)}${J.uid?'保存修改':'保存到声骸库'}</button></div>
-        <div class="save-next">
-          <button class="link" data-a="view" data-v="library">查看声骸库</button>
-          ${J.uid?'<button class="link" id="savedToGroup" data-a="savedToGroup">选入组合</button>':''}
-          <button class="link" data-a="groupList">我的组合 · ${D.groups.length}</button>
+        <div class="save-row">
+          <button class="owner-pill-btn" data-a="openMeta" title="点击修改声骸归属或标记" id="ownerPreview">${ownerBadge(J.item)}</button>
+          <div class="save-links">
+            ${J.uid?'<button class="link" id="savedToGroup" data-a="savedToGroup">选入组合</button>':''}
+            <button class="link" data-a="groupList">我的组合 · ${D.groups.length}</button>
+          </div>
+          <button class="btn" id="saveBtn" data-a="save">${icon('library',15)}${J.uid?'保存修改':'保存到声骸库'}</button>
         </div>
       </section>
       <section class="panel analysis">
@@ -197,12 +203,17 @@ changes.stat=el=>{
 };
 changes.value=el=>{J.item.rows[+el.dataset.ix][1]=+el.value||null;J.saved=false;queueScore()};
 actions.dropStat=b=>{J.item.rows.splice(+b.dataset.v,1);J.saved=false;views.score()};
-inputs.echoName=el=>{J.item.name=el.value;dirty();$('#review').innerHTML=reviewBox()};
-inputs.remark=el=>{J.item.note=el.value;dirty()};
-changes.echoSet=el=>{J.item.set=el.value;dirty();$('#review').innerHTML=reviewBox()};
-inputs.original=el=>{J.item.score=el.value===''?null:Number(el.value);dirty();paintResult()};
-changes.itemOwner=el=>{J.item.owner=el.value;dirty();cacheDraft()};
-inputs.itemLabel=el=>{J.item.label=el.value;dirty();cacheDraft()};
+function syncMetaPreview(){
+ const s=$('#metaSummary');if(s)s.textContent=metaSummaryText();
+ const p=$('#ownerPreview');if(p)p.innerHTML=ownerBadge(J.item);
+}
+actions.openMeta=()=>{const f=$('#metaFold');if(f){f.open=true;J.metaOpen=true;$('#itemOwner')?.focus()}};
+inputs.echoName=el=>{J.item.name=el.value;dirty();syncMetaPreview();$('#review').innerHTML=reviewBox()};
+inputs.remark=el=>{J.item.note=el.value;dirty();syncMetaPreview()};
+changes.echoSet=el=>{J.item.set=el.value;dirty();syncMetaPreview();$('#review').innerHTML=reviewBox()};
+inputs.original=el=>{J.item.score=el.value===''?null:Number(el.value);dirty();syncMetaPreview();paintResult()};
+changes.itemOwner=el=>{J.item.owner=el.value;dirty();syncMetaPreview();cacheDraft()};
+inputs.itemLabel=el=>{J.item.label=el.value;dirty();syncMetaPreview();cacheDraft()};
 function dirty(){J.saved=false;saveState()}
 function saveState(){
  let b=$('#saveBtn');if(!b)return;
