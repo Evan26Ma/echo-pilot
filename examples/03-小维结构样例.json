@@ -1,0 +1,45 @@
+{
+  "role": "守岸人",
+  "phantomData": {
+    "equipPhantomList": [
+      {
+        "cost": 3,
+        "level": 25,
+        "phantomProp": {
+          "name": "解形煞"
+        },
+        "fetterDetail": {
+          "name": "茜染怀想之花"
+        },
+        "mainProps": [
+          {
+            "attributeName": "共鸣效率",
+            "attributeValue": "32%"
+          }
+        ],
+        "subProps": [
+          {
+            "attributeName": "共鸣效率",
+            "attributeValue": "11.6%"
+          },
+          {
+            "attributeName": "暴击伤害",
+            "attributeValue": "18.6%"
+          },
+          {
+            "attributeName": "生命",
+            "attributeValue": "10.9%"
+          },
+          {
+            "attributeName": "生命",
+            "attributeValue": "430"
+          },
+          {
+            "attributeName": "共鸣解放伤害加成",
+            "attributeValue": "8.6%"
+          }
+        ]
+      }
+    ]
+  }
+}

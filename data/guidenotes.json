@@ -1,0 +1,960 @@
+{
+  "1108": {
+    "name": "绯雪",
+    "builds": [
+      {
+        "mode": "霜渐主输出",
+        "teamIds": [
+          "1108",
+          "1109",
+          "1110"
+        ],
+        "team": [
+          "绯雪",
+          "洛瑟菈",
+          "穗穗"
+        ],
+        "set": "雪落无声之愿×5",
+        "layout": "43311",
+        "first": "共鸣回响·鸣式·虚造神型",
+        "firstId": 6000199,
+        "main": "4 暴击/暴伤｜3 冷凝/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "挂霜渐后用解放消耗落雪，获得短时暴击。按战斗中的暴击率选 4C，含套装的 25% 增益。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B4%9B%E7%91%9F%E8%8F%88.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%A9%97%E7%A9%97.jpg"
+        ]
+      },
+      {
+        "mode": "琳莫过渡",
+        "teamIds": [
+          "1108",
+          "1509",
+          "1209"
+        ],
+        "team": [
+          "绯雪",
+          "琳奈",
+          "莫宁"
+        ],
+        "set": "雪落无声之愿×5",
+        "layout": "43311",
+        "first": "共鸣回响·鸣式·虚造神型",
+        "firstId": 6000199,
+        "main": "4 暴击/暴伤｜3 冷凝/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "没有霜渐专辅时可用琳奈和莫宁。套装仍由绯雪自己挂霜渐启动，循环紧张先补共鸣效率。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%BB%AF%E9%9B%AA.jpg"
+        ]
+      }
+    ]
+  },
+  "1109": {
+    "name": "洛瑟菈",
+    "builds": [
+      {
+        "mode": "霜渐速切",
+        "teamIds": [
+          "1109",
+          "1108",
+          "1110"
+        ],
+        "team": [
+          "洛瑟菈",
+          "绯雪",
+          "穗穗"
+        ],
+        "set": "雪落无声之愿×5",
+        "layout": "43311",
+        "first": "格洛犸图",
+        "firstId": 6000195,
+        "main": "4 暴击/暴伤｜3 冷凝/攻击 ×2｜1 攻击 ×2",
+        "ER": "不专门堆",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "3C 格洛犸图放首位。把落雪留给延奏，后接绯雪获得冷凝增益。若先被解放消耗就不能同时拿延奏效果。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B4%9B%E7%91%9F%E8%8F%88.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%A9%97%E7%A9%97.jpg"
+        ]
+      },
+      {
+        "mode": "声骸辅助",
+        "teamIds": [
+          "1109",
+          "1412",
+          "1505"
+        ],
+        "team": [
+          "洛瑟菈",
+          "西格莉卡",
+          "守岸人"
+        ],
+        "set": "轻云出月×5",
+        "layout": "43311",
+        "first": "无常凶鹭",
+        "firstId": 6000052,
+        "main": "4 暴击/暴伤｜3 冷凝/攻击 ×2｜1 攻击 ×2",
+        "ER": "不专门堆",
+        "sub": "双暴 > 攻击% > 小攻击 > 普攻",
+        "why": "气动主输出吃不到冷凝增益。用轻云延奏把攻击加成交给西格莉卡。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B4%9B%E7%91%9F%E8%8F%88.jpg"
+        ]
+      },
+      {
+        "mode": "声骸协同",
+        "teamIds": [
+          "1109",
+          "1608",
+          "1607"
+        ],
+        "team": [
+          "洛瑟菈",
+          "弗洛洛",
+          "坎特蕾拉"
+        ],
+        "set": "息界同调之律×3 + 隐世回光×2",
+        "layout": "43311",
+        "first": "无归的谬误",
+        "firstId": 6000060,
+        "main": "4 暴击/暴伤｜3 冷凝/攻击 ×2｜1 攻击 ×2",
+        "ER": "不专门堆",
+        "sub": "双暴 > 攻击% > 小攻击 > 普攻",
+        "why": "以不同声骸技能叠加全队声骸伤害，首位可选无归的谬误补队伍增益。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B4%9B%E7%91%9F%E8%8F%88.jpg"
+        ]
+      }
+    ]
+  },
+  "1110": {
+    "name": "穗穗",
+    "builds": [
+      {
+        "mode": "虚湮生存",
+        "teamIds": [
+          "1110",
+          "1610",
+          "1508"
+        ],
+        "team": [
+          "穗穗",
+          "秧秧·玄翎",
+          "千咲"
+        ],
+        "set": "羽落空尘之歌×5",
+        "layout": "43311",
+        "first": "封庭械囿",
+        "firstId": 6000216,
+        "main": "4 生命/治疗/暴伤｜3 共鸣效率 ×2｜1 生命 ×2",
+        "ER": "260%",
+        "sub": "共鸣效率 > 暴伤 > 生命% > 小生命",
+        "why": "3C 封庭械囿可放首位。穗穗施加霜渐后每 1% 共鸣效率换 0.1% 队伍攻击，250% 达到套装上限。260% 是攻略循环参考。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%A9%97%E7%A9%97.jpg"
+        ]
+      },
+      {
+        "mode": "霜渐生存",
+        "teamIds": [
+          "1110",
+          "1108",
+          "1109"
+        ],
+        "team": [
+          "穗穗",
+          "绯雪",
+          "洛瑟菈"
+        ],
+        "set": "羽落空尘之歌×5",
+        "layout": "43311",
+        "first": "封庭械囿",
+        "firstId": 6000216,
+        "main": "4 生命/治疗/暴伤｜3 共鸣效率 ×2｜1 生命 ×2",
+        "ER": "260%",
+        "sub": "共鸣效率 > 暴伤 > 生命% > 小生命",
+        "why": "绯雪负责解放，洛瑟菈负责延奏。穗穗优先生存与效率，已有隐世回光可过渡。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%A9%97%E7%A9%97.jpg"
+        ]
+      },
+      {
+        "mode": "聚爆备选",
+        "teamIds": [
+          "1110",
+          "1210",
+          "1211"
+        ],
+        "team": [
+          "穗穗",
+          "爱弥斯",
+          "达妮娅"
+        ],
+        "set": "隐世回光×5",
+        "layout": "43311",
+        "first": "无归的谬误",
+        "firstId": 6000060,
+        "main": "4 生命/治疗/暴伤｜3 共鸣效率 ×2｜1 生命 ×2",
+        "ER": "260%",
+        "sub": "共鸣效率 > 暴伤 > 生命% > 小生命",
+        "why": "聚爆组合作为备选，指南更建议穗穗一链。隐世回光靠治疗提供全队攻击。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%A9%97%E7%A9%97.jpg"
+        ]
+      }
+    ]
+  },
+  "1209": {
+    "name": "莫宁",
+    "builds": [
+      {
+        "mode": "震谐支援",
+        "teamIds": [
+          "1209",
+          "1210",
+          "1213"
+        ],
+        "team": [
+          "莫宁",
+          "爱弥斯",
+          "安娜"
+        ],
+        "set": "星构寻辉之环×5",
+        "layout": "43311",
+        "first": "炉芯机骸",
+        "firstId": 6000190,
+        "main": "4 防御/治疗｜3 共鸣效率 + 效率/热熔/防御｜1 防御 ×2",
+        "ER": "260%",
+        "sub": "共鸣效率 > 暴伤、防御%、解放",
+        "why": "星构在治疗时根据偏谐值累积效率提供队伍攻击。偏谐值累积效率和共鸣效率是两个属性。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%8E%AB%E5%AE%81.png"
+        ]
+      },
+      {
+        "mode": "三热熔生存",
+        "teamIds": [
+          "1209",
+          "1212",
+          "1207"
+        ],
+        "team": [
+          "莫宁",
+          "景燃",
+          "露帕"
+        ],
+        "set": "隐世回光×5",
+        "layout": "43311",
+        "first": "无归的谬误",
+        "firstId": 6000060,
+        "main": "4 防御/治疗｜3 共鸣效率 + 效率/热熔/防御｜1 防御 ×2",
+        "ER": "260%",
+        "sub": "共鸣效率 > 暴伤、防御%、解放",
+        "why": "可以用隐世回光治疗触发全队攻击，也可沿用星构。优先保证解放和治疗循环。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%99%AF%E7%87%83.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%8E%AB%E5%AE%81.png"
+        ]
+      }
+    ]
+  },
+  "1210": {
+    "name": "爱弥斯",
+    "builds": [
+      {
+        "mode": "震谐主输出",
+        "teamIds": [
+          "1210",
+          "1213",
+          "1209"
+        ],
+        "team": [
+          "爱弥斯",
+          "安娜",
+          "莫宁"
+        ],
+        "set": "长路启航之星×5",
+        "layout": "43311",
+        "first": "辛吉勒姆",
+        "firstId": 6000191,
+        "main": "4 暴击/暴伤｜3 热熔/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "震谐偏移可触发长路的暴击和热熔增益。安娜延奏后直接接主输出。缺安娜可用琳奈。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%88%B1%E5%BC%A5%E6%96%AF.jpg"
+        ]
+      },
+      {
+        "mode": "聚爆主输出",
+        "teamIds": [
+          "1210",
+          "1211",
+          "1508"
+        ],
+        "team": [
+          "爱弥斯",
+          "达妮娅",
+          "千咲"
+        ],
+        "set": "长路启航之星×5",
+        "layout": "43311",
+        "first": "辛吉勒姆",
+        "firstId": 6000191,
+        "main": "4 暴击/暴伤｜3 热熔/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "切聚爆模态，聚爆同样可触发长路，无须为换队再做一整套。注意计算套装额外 20% 暴击。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%BE%BE%E5%A6%AE%E5%A8%85.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E7%88%B1%E5%BC%A5%E6%96%AF.jpg"
+        ]
+      }
+    ]
+  },
+  "1211": {
+    "name": "达妮娅",
+    "builds": [
+      {
+        "mode": "聚爆速切",
+        "teamIds": [
+          "1211",
+          "1210",
+          "1508"
+        ],
+        "team": [
+          "达妮娅",
+          "爱弥斯",
+          "千咲"
+        ],
+        "set": "斑驳粉饰之沫×5",
+        "layout": "43311",
+        "first": "共鸣回响·达妮娅",
+        "firstId": 6000200,
+        "main": "4 暴击/暴伤｜3 热熔 ×2｜1 攻击 ×2",
+        "ER": "115%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "先挂聚爆再延奏，交给热熔输出可获得 25% 热熔伤害加成。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%BE%BE%E5%A6%AE%E5%A8%85.jpg"
+        ]
+      },
+      {
+        "mode": "集谐速切",
+        "teamIds": [
+          "1211",
+          "1510",
+          "1209"
+        ],
+        "team": [
+          "达妮娅",
+          "陆·赫斯",
+          "莫宁"
+        ],
+        "set": "剪心辑梦之影×5",
+        "layout": "43311",
+        "first": "迷胧幻蛾",
+        "firstId": 6000198,
+        "main": "4 暴击/暴伤｜3 热熔 ×2｜1 攻击 ×2",
+        "ER": "115%",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "切到集谐时改用剪心，3C 迷胧幻蛾首位。附加集谐偏移可提升全队谐度破坏增幅。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%BE%BE%E5%A6%AE%E5%A8%85.jpg"
+        ]
+      },
+      {
+        "mode": "集谐辅助",
+        "teamIds": [
+          "1211",
+          "1413",
+          "1209"
+        ],
+        "team": [
+          "达妮娅",
+          "清宵",
+          "莫宁"
+        ],
+        "set": "剪心辑梦之影×5",
+        "layout": "43311",
+        "first": "迷胧幻蛾",
+        "firstId": 6000198,
+        "main": "4 暴击/暴伤｜3 热熔 ×2｜1 攻击 ×2",
+        "ER": "120%+",
+        "sub": "双暴 > 攻击% > 解放 > 小攻击",
+        "why": "搭配清宵可用剪心，也可沿用词条更好的逆光。顺序上让主输出接延奏。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B8%85%E5%AE%B5.jpg"
+        ]
+      }
+    ]
+  },
+  "1212": {
+    "name": "景燃",
+    "builds": [
+      {
+        "mode": "高频叠盾",
+        "teamIds": [
+          "1212",
+          "1410",
+          "1505"
+        ],
+        "team": [
+          "景燃",
+          "尤诺",
+          "守岸人"
+        ],
+        "set": "冥途夜行之灯×5",
+        "layout": "44111",
+        "first": "万囮牢·朽躯",
+        "firstId": 6000217,
+        "main": "4 暴伤 + 暴击/暴伤｜1 生命 ×2 + 生命/攻击",
+        "ER": "130%+",
+        "sub": "生命% > 双暴 > 小生命 > 重击 ≈ 攻击% > 小攻击",
+        "why": "指南选 44111，没有 3C 槽位。获得护盾可叠至 20% 暴击，满层再加热熔伤害。先核算战斗暴击，再决定第二个 4C。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%99%AF%E7%87%83.jpg"
+        ]
+      },
+      {
+        "mode": "三热熔",
+        "teamIds": [
+          "1212",
+          "1207",
+          "1209"
+        ],
+        "team": [
+          "景燃",
+          "露帕",
+          "莫宁"
+        ],
+        "set": "冥途夜行之灯×5",
+        "layout": "44111",
+        "first": "万囮牢·朽躯",
+        "firstId": 6000217,
+        "main": "4 暴伤 + 暴击/暴伤｜1 生命 ×2 + 生命/攻击",
+        "ER": "130%+",
+        "sub": "生命% > 双暴 > 小生命 > 重击 ≈ 攻击% > 小攻击",
+        "why": "指南选 44111，没有 3C 槽位。获得护盾可叠至 20% 暴击，满层再加热熔伤害。先核算战斗暴击，再决定第二个 4C。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%99%AF%E7%87%83.jpg"
+        ]
+      }
+    ]
+  },
+  "1213": {
+    "name": "安娜",
+    "builds": [
+      {
+        "mode": "震谐速切",
+        "teamIds": [
+          "1213",
+          "1210",
+          "1209"
+        ],
+        "team": [
+          "安娜",
+          "爱弥斯",
+          "莫宁"
+        ],
+        "set": "逆光跃彩之约×5",
+        "layout": "43311",
+        "first": "海维夏",
+        "firstId": 6000189,
+        "main": "4 暴击/暴伤｜3 热熔/攻击 ×2｜1 攻击 ×2",
+        "ER": "120% 起步，125% 更稳",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "逆光的延奏攻击加成由下一位变奏登场者接收。让震谐主输出直接接力，避免中途切人。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg"
+        ]
+      },
+      {
+        "mode": "恒谐速切",
+        "teamIds": [
+          "1213",
+          "1312",
+          "1505"
+        ],
+        "team": [
+          "安娜",
+          "锁暝",
+          "守岸人"
+        ],
+        "set": "血棘权欲之路×5",
+        "layout": "43311",
+        "first": "波莱莫斯",
+        "firstId": 6000244,
+        "main": "4 暴击/暴伤｜3 热熔/攻击 ×2｜1 攻击 ×2",
+        "ER": "120% 起步，125% 更稳",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "血棘要求自疗和恒谐偏移两个状态同时存在，再延奏给主输出。震谐模态不能照搬这套。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg"
+        ]
+      }
+    ]
+  },
+  "1308": {
+    "name": "丽贝卡",
+    "builds": [
+      {
+        "mode": "联动骇破",
+        "teamIds": [
+          "1308",
+          "1511",
+          "1505"
+        ],
+        "team": [
+          "丽贝卡",
+          "露西",
+          "守岸人"
+        ],
+        "set": "碎梦亡鬼之魇×1 + 彻空冥雷×2 + 不绝余音×2",
+        "layout": "43311",
+        "first": "共鸣回响·梦魇亚当·重锤",
+        "firstId": 6000201,
+        "main": "4 暴击/暴伤｜3 导电 + 导电/攻击｜1 攻击 ×2",
+        "ER": "125%",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "碎梦只需一件。挂骇破偏移后普攻和重击增伤，其他四件配两组导电或攻击两件套，可用莫宁替守岸人。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E4%B8%BD%E8%B4%9D%E5%8D%A1.jpg"
+        ]
+      },
+      {
+        "mode": "护盾队速切",
+        "teamIds": [
+          "1308",
+          "1212",
+          "1505"
+        ],
+        "team": [
+          "丽贝卡",
+          "景燃",
+          "守岸人"
+        ],
+        "set": "轻云出月×5",
+        "layout": "43311",
+        "first": "无常凶鹭",
+        "firstId": 6000052,
+        "main": "4 暴击/暴伤｜3 导电 + 导电/攻击｜1 攻击 ×2",
+        "ER": "125%",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "没有联动主输出时可改用轻云，无常凶鹭和延奏把增益交给景燃。指南优先选择尤诺，此处为替补。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%99%AF%E7%87%83.jpg"
+        ]
+      }
+    ]
+  },
+  "1511": {
+    "name": "露西",
+    "builds": [
+      {
+        "mode": "联动骇破",
+        "teamIds": [
+          "1511",
+          "1308",
+          "1505"
+        ],
+        "team": [
+          "露西",
+          "丽贝卡",
+          "守岸人"
+        ],
+        "set": "碎梦亡鬼之魇×1 + 浮星祛暗×2 + 不绝余音×2",
+        "layout": "43311",
+        "first": "共鸣回响·梦魇亚当·重锤",
+        "firstId": 6000201,
+        "main": "4 暴击/暴伤｜3 衍射/攻击 ×2｜1 攻击 ×2",
+        "ER": "125%",
+        "sub": "双暴 > 攻击% > 重击 > 小攻击",
+        "why": "碎梦一件即可触发。露西重视重击，莉贝卡侧重普攻，二者不能混用同一副词条优先级。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E9%9C%B2%E8%A5%BF.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E4%B8%BD%E8%B4%9D%E5%8D%A1.jpg"
+        ]
+      },
+      {
+        "mode": "联动骇破·莫宁",
+        "teamIds": [
+          "1511",
+          "1308",
+          "1209"
+        ],
+        "team": [
+          "露西",
+          "丽贝卡",
+          "莫宁"
+        ],
+        "set": "碎梦亡鬼之魇×1 + 浮星祛暗×2 + 不绝余音×2",
+        "layout": "43311",
+        "first": "共鸣回响·梦魇亚当·重锤",
+        "firstId": 6000201,
+        "main": "4 暴击/暴伤｜3 衍射/攻击 ×2｜1 攻击 ×2",
+        "ER": "125%",
+        "sub": "双暴 > 攻击% > 重击 > 小攻击",
+        "why": "莫宁替守岸人仍保留联动核心。先看实战暴击覆盖，再决定 4C 用暴击或暴伤。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E4%B8%BD%E8%B4%9D%E5%8D%A1.jpg"
+        ]
+      }
+    ]
+  },
+  "1310": {
+    "name": "漂泊者·导电",
+    "builds": [
+      {
+        "mode": "电磁速切",
+        "teamIds": [
+          "1310",
+          "1311",
+          "1110"
+        ],
+        "team": [
+          "漂泊者·导电",
+          "心",
+          "穗穗"
+        ],
+        "set": "镜影流电之瞬×5",
+        "layout": "43311",
+        "first": "绝息魄",
+        "firstId": 6000224,
+        "main": "4 暴击/暴伤｜3 导电 + 导电/攻击｜1 攻击 ×2",
+        "ER": "135%+",
+        "sub": "双暴 > 攻击% > 小攻击 > 技能",
+        "why": "3C 绝息魄可放首位。雷主施加电磁后延奏给心，镜影让下一位变奏登场角色获得导电伤害加成。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%BF%83.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/KuroBBS/%E6%BC%82%E6%B3%8A%E8%80%85%C2%B7%E5%AF%BC%E7%94%B5.jpg"
+        ]
+      },
+      {
+        "mode": "异常效应辅助",
+        "teamIds": [
+          "1310",
+          "1610",
+          "1508"
+        ],
+        "team": [
+          "漂泊者·导电",
+          "秧秧·玄翎",
+          "千咲"
+        ],
+        "set": "轻云出月×5",
+        "layout": "43311",
+        "first": "无常凶鹭",
+        "firstId": 6000052,
+        "main": "4 暴击/暴伤｜3 导电 + 导电/攻击｜1 攻击 ×2",
+        "ER": "120%+，按循环调整",
+        "sub": "双暴 > 攻击% > 技能",
+        "why": "非导电输出吃不到镜影的导电增益。换轻云，将延奏攻击和电髓交给能附加异常效应的队友。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/KuroBBS/%E6%BC%82%E6%B3%8A%E8%80%85%C2%B7%E5%AF%BC%E7%94%B5.jpg"
+        ]
+      }
+    ]
+  },
+  "1311": {
+    "name": "心",
+    "builds": [
+      {
+        "mode": "电磁主输出",
+        "teamIds": [
+          "1311",
+          "1310",
+          "1110"
+        ],
+        "team": [
+          "心",
+          "漂泊者·导电",
+          "穗穗"
+        ],
+        "set": "衔梦照世之心×5",
+        "layout": "43311",
+        "first": "共鸣回响·天演溯心",
+        "firstId": 6000225,
+        "main": "4 暴击/暴伤｜3 导电 ×2，攻击可替换｜1 攻击 ×2",
+        "ER": "125% 参考",
+        "sub": "双暴 > 攻击% > 技能 > 小攻击",
+        "why": "雷主先挂电磁并延奏给心。金铃子图鉴列双导电，另一攻略给出双攻击或一攻一导电，按武器、增益与实际词条对比，不作强制门槛。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%BF%83.jpg"
+        ]
+      },
+      {
+        "mode": "同奏主输出",
+        "teamIds": [
+          "1311",
+          "1312",
+          "1505"
+        ],
+        "team": [
+          "心",
+          "锁暝",
+          "守岸人"
+        ],
+        "set": "衔梦照世之心×5",
+        "layout": "43311",
+        "first": "共鸣回响·天演溯心",
+        "firstId": 6000225,
+        "main": "4 暴击/暴伤｜3 导电 + 导电/攻击｜1 攻击 ×2",
+        "ER": "120% 参考",
+        "sub": "双暴 > 攻击% > 技能 > 小攻击",
+        "why": "同奏也能触发衔梦。优先双导电或一导电一攻击，计入套装的 15% 暴击与守岸人增益，避免溢出。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E9%94%81%E6%9A%9D.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%BF%83.jpg"
+        ]
+      },
+      {
+        "mode": "同奏过渡",
+        "teamIds": [
+          "1311",
+          "1304",
+          "1505"
+        ],
+        "team": [
+          "心",
+          "今汐",
+          "守岸人"
+        ],
+        "set": "衔梦照世之心×5",
+        "layout": "43311",
+        "first": "共鸣回响·天演溯心",
+        "firstId": 6000225,
+        "main": "4 暴击/暴伤｜3 导电 ×2｜1 攻击 ×2",
+        "ER": "120% 参考",
+        "sub": "双暴 > 攻击% > 技能 > 小攻击",
+        "why": "可沿用已有今汐和守岸人；不保证两位主输出互相覆盖全部增益。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%BF%83.jpg"
+        ]
+      }
+    ]
+  },
+  "1312": {
+    "name": "锁暝",
+    "builds": [
+      {
+        "mode": "同奏速切",
+        "teamIds": [
+          "1312",
+          "1311",
+          "1505"
+        ],
+        "team": [
+          "锁暝",
+          "心",
+          "守岸人"
+        ],
+        "set": "轻云出月×5",
+        "layout": "43311",
+        "first": "无常凶鹭",
+        "firstId": 6000052,
+        "main": "4 暴击/暴伤｜3 导电 ×2｜1 攻击 ×2",
+        "ER": "125%",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "轻云延奏直接给心。重视自身输出时，可换衔梦并使用 3C 绝息魄首位。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E9%94%81%E6%9A%9D.jpg"
+        ]
+      },
+      {
+        "mode": "站场主输出",
+        "teamIds": [
+          "1312",
+          "1509",
+          "1209"
+        ],
+        "team": [
+          "锁暝",
+          "琳奈",
+          "莫宁"
+        ],
+        "set": "衔梦照世之心×5",
+        "layout": "43311",
+        "first": "共鸣回响·天演溯心",
+        "firstId": 6000225,
+        "main": "4 暴击/暴伤｜3 攻击 + 导电/攻击｜1 攻击 ×2",
+        "ER": "118%（琳奈、莫宁）",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "主输出使用衔梦与天演溯心，选一攻一导电或双攻击。换散华、守岸人时攻略给出约 120%。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E9%94%81%E6%9A%9D.jpg"
+        ]
+      },
+      {
+        "mode": "恒谐队主输出",
+        "teamIds": [
+          "1312",
+          "1213",
+          "1505"
+        ],
+        "team": [
+          "锁暝",
+          "安娜",
+          "守岸人"
+        ],
+        "set": "衔梦照世之心×5",
+        "layout": "43311",
+        "first": "共鸣回响·天演溯心",
+        "firstId": 6000225,
+        "main": "4 暴击/暴伤｜3 攻击 + 导电/攻击｜1 攻击 ×2",
+        "ER": "按实际循环检查",
+        "sub": "双暴 > 攻击% > 普攻 > 小攻击",
+        "why": "在安娜自疗并挂恒谐偏移后直接接延奏。原攻略仅给琳莫和散守的效率参考，不把它们当本队硬门槛。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E9%94%81%E6%9A%9D.jpg"
+        ]
+      }
+    ]
+  },
+  "1412": {
+    "name": "西格莉卡",
+    "builds": [
+      {
+        "mode": "声骸主输出",
+        "teamIds": [
+          "1412",
+          "1411",
+          "1505"
+        ],
+        "team": [
+          "西格莉卡",
+          "仇远",
+          "守岸人"
+        ],
+        "set": "听唤语义之愿×5",
+        "layout": "43311",
+        "first": "无铭探索者",
+        "firstId": 6000192,
+        "main": "4 暴击/暴伤｜3 效率/气动/攻击 + 气动/攻击｜1 攻击 ×2",
+        "ER": "125%+",
+        "sub": "双暴 > 攻击% ≈ 共鸣效率 > 小攻击",
+        "why": "听唤的暴击加成限定声骸技能。先保证循环，缺能可把一个 3C 换共鸣效率。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%A5%BF%E6%A0%BC%E8%8E%89%E5%8D%A1.png"
+        ]
+      },
+      {
+        "mode": "声骸速切队",
+        "teamIds": [
+          "1412",
+          "1109",
+          "1505"
+        ],
+        "team": [
+          "西格莉卡",
+          "洛瑟菈",
+          "守岸人"
+        ],
+        "set": "听唤语义之愿×5",
+        "layout": "43311",
+        "first": "无铭探索者",
+        "firstId": 6000192,
+        "main": "4 暴击/暴伤｜3 效率/气动/攻击 + 气动/攻击｜1 攻击 ×2",
+        "ER": "125%+",
+        "sub": "双暴 > 攻击% ≈ 共鸣效率 > 小攻击",
+        "why": "洛瑟菈改穿轻云，主输出保持听唤。由洛瑟菈延奏后再开始声骸技能爆发。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B4%9B%E7%91%9F%E8%8F%88.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E8%A5%BF%E6%A0%BC%E8%8E%89%E5%8D%A1.png"
+        ]
+      }
+    ]
+  },
+  "1413": {
+    "name": "清宵",
+    "builds": [
+      {
+        "mode": "集谐主输出",
+        "teamIds": [
+          "1413",
+          "1211",
+          "1209"
+        ],
+        "team": [
+          "清宵",
+          "达妮娅",
+          "莫宁"
+        ],
+        "set": "清邪荡煞之心×5",
+        "layout": "43311",
+        "first": "天傀劫煞",
+        "firstId": 6000221,
+        "main": "4 暴伤/暴击｜3 气动/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%+",
+        "sub": "双暴 > 攻击% > 小攻击 > 解放 ≈ 重击",
+        "why": "先挂集谐偏移触发清邪的 20% 暴伤和 30% 气动增伤。优先配剪心速切位，替补可由琳奈接力。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B8%85%E5%AE%B5.jpg"
+        ]
+      },
+      {
+        "mode": "集谐过渡",
+        "teamIds": [
+          "1413",
+          "1509",
+          "1505"
+        ],
+        "team": [
+          "清宵",
+          "琳奈",
+          "守岸人"
+        ],
+        "set": "清邪荡煞之心×5",
+        "layout": "43311",
+        "first": "天傀劫煞",
+        "firstId": 6000221,
+        "main": "4 暴伤/暴击｜3 气动/攻击 ×2｜1 攻击 ×2",
+        "ER": "120%+",
+        "sub": "双暴 > 攻击% > 小攻击 > 解放 ≈ 重击",
+        "why": "先挂集谐偏移触发清邪的 20% 暴伤和 30% 气动增伤。优先配剪心速切位，替补可由琳奈接力。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E6%B8%85%E5%AE%B5.jpg"
+        ]
+      }
+    ]
+  },
+  "1513": {
+    "name": "露希尔",
+    "builds": [
+      {
+        "mode": "震谐生存位·资料预览",
+        "teamIds": [
+          "1513",
+          "1210",
+          "1213"
+        ],
+        "team": [
+          "露希尔",
+          "爱弥斯",
+          "安娜"
+        ],
+        "set": "心怀明日之誓×5",
+        "layout": "43311",
+        "first": "共鸣回响·沙多里斯",
+        "firstId": 6000245,
+        "main": "4 治疗/生命｜3 共鸣效率 ×2｜1 生命 ×2",
+        "ER": "套装增益上限对应 250%，不等于必需面板",
+        "sub": "共鸣效率、生命%、小生命、暴伤",
+        "why": "安娜攻略只列为下半备选。依据小维主词条权重和套装效果推导，需在 3 秒内满足治疗及扣血，尚缺独立角色攻略实测。",
+        "sources": [
+          "https://ww1.loping151.top/XutheringWavesUID/resource/guide/JinLingZi/%E5%AE%89%E5%A8%9C.jpg",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/map/detail_json/char/1513.json",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/map/character/1513/calc.json",
+          "https://ww1.loping151.top/XutheringWavesUID/resource/map/detail_json/sonata/40.json"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "format": "EchoPilot/2",
+  "items": [
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 0,
+        "cost": 4,
+        "main": "暴击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            99
+          ],
+          [
+            1,
+            174
+          ],
+          [
+            7,
+            430
+          ],
+          [
+            3,
+            100
+          ],
+          [
+            2,
+            116
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "共鸣回响·天演溯心",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    },
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 1,
+        "cost": 3,
+        "main": "导电伤害加成",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            1,
+            198
+          ],
+          [
+            11,
+            86
+          ],
+          [
+            5,
+            50
+          ],
+          [
+            0,
+            87
+          ],
+          [
+            2,
+            101
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "绝息魄",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    },
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 2,
+        "cost": 3,
+        "main": "导电伤害加成",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            2,
+            94
+          ],
+          [
+            8,
+            92
+          ],
+          [
+            0,
+            75
+          ],
+          [
+            1,
+            186
+          ],
+          [
+            9,
+            71
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "解形煞",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    },
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 3,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            4,
+            109
+          ],
+          [
+            1,
+            186
+          ],
+          [
+            2,
+            116
+          ],
+          [
+            0,
+            93
+          ],
+          [
+            5,
+            50
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "霁息兽尊·首",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    },
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 4,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            87
+          ],
+          [
+            1,
+            174
+          ],
+          [
+            8,
+            92
+          ],
+          [
+            11,
+            86
+          ],
+          [
+            2,
+            94
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "玉冥蛇",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    },
+    {
+      "plan": {
+        "role": "1311",
+        "team": 0,
+        "slot": 4,
+        "cost": 1,
+        "main": "攻击",
+        "scheme": "xw",
+        "target": 35,
+        "objective": "tuner"
+      },
+      "item": {
+        "rows": [
+          [
+            0,
+            75
+          ],
+          [
+            12,
+            64
+          ],
+          [
+            1,
+            150
+          ],
+          [
+            5,
+            40
+          ],
+          [
+            4,
+            79
+          ]
+        ],
+        "score": null,
+        "set": "衔梦照世之心",
+        "name": "奇绽傀",
+        "role": "心",
+        "source": "工坊示例",
+        "note": "用于演示自动挑选五件"
+      }
+    }
+  ]
+}

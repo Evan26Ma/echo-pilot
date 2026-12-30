@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://art.pilot.local data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<title>声骸工坊 · Echo Pilot</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workspace.css">
+<script defer src="app.js"></script>
+<script defer src="score.js"></script>
+<script defer src="imports.js"></script>
+<script defer src="library.js"></script>
+<script defer src="fit.js"></script>
+<script defer src="control.js"></script>
+<script defer src="checks.js"></script>
+</head>
+<body>
+<div id="app"><div class="startup">声骸工坊　·　正在载入本地资料…</div></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="imageFile" type="file" accept=".webp,.png,.jpg,.jpeg,.bmp" hidden>
+<input id="textFile" type="file" accept=".json,.txt" hidden>
+<datalist id="echoNames"></datalist>
+</body>
+</html>

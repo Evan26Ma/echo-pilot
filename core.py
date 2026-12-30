@@ -3,13 +3,14 @@ import json, sys, subprocess, threading, queue, math
 from pathlib import Path
 from dataclasses import dataclass
 
-ROOT = Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent.parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 ENGINE = ROOT / 'engine'
 STATS, PRESETS = [json.loads((ENGINE / f'{n}.json').read_text(encoding='utf-8-sig')) for n in ('stats','presets')]
 COST = (4500,12000,23500,39500,63500)
 DEMO = (((0,99),(1,174),(7,430),(3,100)),((0,75),(1,150),(7,430),(3,100)))
 LABEL = dict(keep='保留', upgrade='继续强化', abandon='停止投入')
 class Stop(Exception): pass
+class BudgetLimit(Stop): pass
 
 def check(ok, msg):
     if not ok: raise Stop(msg)
@@ -41,8 +42,8 @@ class Budget:
     spent:int=0
     def allow(self,n):
         check(0<=n<5,'已满级')
-        check(self.used+10<=self.tuners,'本轮调谐器预算不足')
-        check(self.spent+COST[n]<=self.xp,'本轮经验预算不足')
+        if self.used+10>self.tuners:raise BudgetLimit('本轮调谐器预算不足以再升一段')
+        if self.spent+COST[n]>self.xp:raise BudgetLimit('本轮经验预算不足以再升一段')
     def begin(self):
         self.allow(0)
         check(self.count<self.pieces,'达到本轮胚子数上限')
@@ -59,6 +60,7 @@ class Solver:
         self.stop=stop
         self.config=config
         self.q=queue.Queue()
+        self.closed=False
         self.p=subprocess.Popen([str(ENGINE/'echo-solver.exe')],cwd=ENGINE,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
         threading.Thread(target=self._read,daemon=True).start()
     def _read(self):
@@ -83,6 +85,8 @@ class Solver:
             return r
         raise Stop('求解超时')
     def close(self):
+        if self.closed: return
+        self.closed=True
         if self.p.poll() is None:self.p.kill()
         self.p.wait(timeout=3)
         self.p.stdin.close()

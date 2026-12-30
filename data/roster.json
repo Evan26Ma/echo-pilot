@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "1213",
+    "name": "安娜",
+    "preset": "",
+    "aliases": [
+      "anna",
+      "an"
+    ],
+    "element": "热熔",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1213.webp",
+    "portrait": "art/portraits/1213.webp"
+  },
+  {
+    "id": "1513",
+    "name": "露希尔",
+    "preset": "",
+    "aliases": [
+      "lxe",
+      "luxier",
+      "露西尔"
+    ],
+    "element": "衍射",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1513.webp",
+    "portrait": "art/portraits/1513.webp"
+  },
+  {
+    "id": "1512",
+    "name": "莉莉",
+    "preset": "",
+    "aliases": [
+      "Lily",
+      "ll",
+      "lili",
+      "调香师"
+    ],
+    "element": "衍射",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1512.webp",
+    "portrait": "art/portraits/1512.webp"
+  },
+  {
+    "id": "1312",
+    "name": "锁暝",
+    "preset": "锁暝",
+    "aliases": [
+      "sm",
+      "suoming",
+      "锁瞑",
+      "锁冥",
+      "门主"
+    ],
+    "element": "导电",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1312.webp",
+    "portrait": "art/portraits/1312.webp"
+  },
+  {
+    "id": "1311",
+    "name": "心",
+    "preset": "心",
+    "aliases": [
+      "hsin",
+      "firefox",
+      "xin",
+      "xinyuehu",
+      "xyh",
+      "心月狐",
+      "狐狸"
+    ],
+    "element": "导电",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1311.webp",
+    "portrait": "art/portraits/1311.webp"
+  },
+  {
+    "id": "1212",
+    "name": "景燃",
+    "preset": "景燃",
+    "aliases": [
+      "jr",
+      "jingran",
+      "寻幽客"
+    ],
+    "element": "热熔",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1212.webp",
+    "portrait": "art/portraits/1212.webp"
+  },
+  {
+    "id": "1413",
+    "name": "清宵",
+    "preset": "清宵",
+    "aliases": [
+      "qingxiao",
+      "qx",
+      "清霄",
+      "青霄"
+    ],
+    "element": "气动",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1413.webp",
+    "portrait": "art/portraits/1413.webp"
+  },
+  {
+    "id": "1110",
+    "name": "穗穗",
+    "preset": "穗穗",
+    "aliases": [
+      "suisui",
+      "ss",
+      "小黄鸟"
+    ],
+    "element": "冷凝",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1110.webp",
+    "portrait": "art/portraits/1110.webp"
+  },
+  {
+    "id": "1310",
+    "name": "漂泊者·导电",
+    "preset": "雷主",
+    "aliases": [
+      "雷主",
+      "dz",
+      "leizhu",
+      "电主",
+      "导电漂泊者",
+      "漂泊者导电",
+      "雷漂",
+      "雷主角",
+      "导电主"
+    ],
+    "element": "导电",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1310.webp",
+    "portrait": "art/portraits/1310.webp",
+    "maleId": "1309",
+    "maleAvatar": "art/avatars/1309.webp",
+    "malePortrait": "art/portraits/1309.webp"
+  },
+  {
+    "id": "1610",
+    "name": "秧秧·玄翎",
+    "preset": "秧秧·玄翎",
+    "aliases": [
+      "xl",
+      "yyxl",
+      "yangyangxuanling",
+      "xuanling",
+      "玄翎",
+      "秧秧玄翎",
+      "秧秧SP",
+      "SP秧秧"
+    ],
+    "element": "湮灭",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1610.webp",
+    "portrait": "art/portraits/1610.webp"
+  },
+  {
+    "id": "1109",
+    "name": "洛瑟菈",
+    "preset": "洛瑟菈",
+    "aliases": [
+      "lsl",
+      "luosela",
+      "校长"
+    ],
+    "element": "冷凝",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1109.webp",
+    "portrait": "art/portraits/1109.webp"
+  },
+  {
+    "id": "1308",
+    "name": "丽贝卡",
+    "preset": "丽贝卡",
+    "aliases": [
+      "Rebecca",
+      "lbk",
+      "libeika",
+      "瑞贝卡"
+    ],
+    "element": "导电",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1308.webp",
+    "portrait": "art/portraits/1308.webp"
+  },
+  {
+    "id": "1511",
+    "name": "露西",
+    "preset": "露西",
+    "aliases": [
+      "Lucyna",
+      "Lucy",
+      "lx",
+      "luxi",
+      "露西娜"
+    ],
+    "element": "衍射",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1511.webp",
+    "portrait": "art/portraits/1511.webp"
+  },
+  {
+    "id": "1211",
+    "name": "达妮娅",
+    "preset": "达妮娅",
+    "aliases": [
+      "dny",
+      "10521",
+      "daniya",
+      "达尼娅"
+    ],
+    "element": "热熔",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1211.webp",
+    "portrait": "art/portraits/1211.webp"
+  },
+  {
+    "id": "1108",
+    "name": "绯雪",
+    "preset": "绯雪",
+    "aliases": [
+      "fx",
+      "hiyuki",
+      "feixue"
+    ],
+    "element": "冷凝",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1108.webp",
+    "portrait": "art/portraits/1108.webp"
+  },
+  {
+    "id": "1412",
+    "name": "西格莉卡",
+    "preset": "西格莉卡",
+    "aliases": [
+      "xglk",
+      "xigelika",
+      "西格利卡",
+      "西格"
+    ],
+    "element": "气动",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1412.webp",
+    "portrait": "art/portraits/1412.webp"
+  },
+  {
+    "id": "1510",
+    "name": "陆·赫斯",
+    "preset": "陆·赫斯",
+    "aliases": [
+      "6hz",
+      "lhs",
+      "luhesi",
+      "陆赫斯",
+      "校医"
+    ],
+    "element": "衍射",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1510.webp",
+    "portrait": "art/portraits/1510.webp"
+  },
+  {
+    "id": "1210",
+    "name": "爱弥斯",
+    "preset": "爱弥斯",
+    "aliases": [
+      "ams",
+      "ciallo",
+      "aimisi",
+      "飞行雪绒",
+      "爱米斯",
+      "艾米斯"
+    ],
+    "element": "热熔",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1210.webp",
+    "portrait": "art/portraits/1210.webp"
+  },
+  {
+    "id": "1209",
+    "name": "莫宁",
+    "preset": "莫宁",
+    "aliases": [
+      "mn",
+      "morning",
+      "Mornye",
+      "moning"
+    ],
+    "element": "热熔",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1209.webp",
+    "portrait": "art/portraits/1209.webp"
+  },
+  {
+    "id": "1509",
+    "name": "琳奈",
+    "preset": "琳奈",
+    "aliases": [
+      "ln",
+      "Lynae",
+      "linnai",
+      "林奈"
+    ],
+    "element": "衍射",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1509.webp",
+    "portrait": "art/portraits/1509.webp"
+  },
+  {
+    "id": "1307",
+    "name": "卜灵",
+    "preset": "卜灵",
+    "aliases": [
+      "bl",
+      "buling"
+    ],
+    "element": "导电",
+    "weapon": "音感仪",
+    "rarity": 4,
+    "avatar": "art/avatars/1307.webp",
+    "portrait": "art/portraits/1307.webp"
+  },
+  {
+    "id": "1508",
+    "name": "千咲",
+    "preset": "千咲",
+    "aliases": [
+      "JK",
+      "chisa",
+      "qianxiao",
+      "qx",
+      "千笑"
+    ],
+    "element": "湮灭",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1508.webp",
+    "portrait": "art/portraits/1508.webp"
+  },
+  {
+    "id": "1411",
+    "name": "仇远",
+    "preset": "仇远",
+    "aliases": [
+      "qy",
+      "qiuyuan",
+      "chouyuan"
+    ],
+    "element": "气动",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1411.webp",
+    "portrait": "art/portraits/1411.webp"
+  },
+  {
+    "id": "1208",
+    "name": "嘉贝莉娜",
+    "preset": "嘉贝莉娜",
+    "aliases": [
+      "jb",
+      "jbln",
+      "jiabeilina",
+      "嘉贝"
+    ],
+    "element": "热熔",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1208.webp",
+    "portrait": "art/portraits/1208.webp"
+  },
+  {
+    "id": "1410",
+    "name": "尤诺",
+    "preset": "尤诺",
+    "aliases": [
+      "yn",
+      "younuo",
+      "优诺"
+    ],
+    "element": "气动",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1410.webp",
+    "portrait": "art/portraits/1410.webp"
+  },
+  {
+    "id": "1306",
+    "name": "奥古斯塔",
+    "preset": "奥古斯塔",
+    "aliases": [
+      "ag",
+      "agst",
+      "aogusita",
+      "奥古",
+      "总督"
+    ],
+    "element": "导电",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1306.webp",
+    "portrait": "art/portraits/1306.webp"
+  },
+  {
+    "id": "1608",
+    "name": "弗洛洛",
+    "preset": "弗洛洛",
+    "aliases": [
+      "fll",
+      "fuluoluo",
+      "芙洛洛"
+    ],
+    "element": "湮灭",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1608.webp",
+    "portrait": "art/portraits/1608.webp"
+  },
+  {
+    "id": "1207",
+    "name": "露帕",
+    "preset": "露帕",
+    "aliases": [
+      "lp",
+      "lupa"
+    ],
+    "element": "热熔",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1207.webp",
+    "portrait": "art/portraits/1207.webp"
+  },
+  {
+    "id": "1409",
+    "name": "卡提希娅",
+    "preset": "卡提希娅",
+    "aliases": [
+      "kt",
+      "ktxy",
+      "katixiya",
+      "卡提",
+      "卡缇希娅",
+      "芙露德莉斯"
+    ],
+    "element": "气动",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1409.webp",
+    "portrait": "art/portraits/1409.webp"
+  },
+  {
+    "id": "1407",
+    "name": "夏空",
+    "preset": "夏空",
+    "aliases": [
+      "xk",
+      "xiakong"
+    ],
+    "element": "气动",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1407.webp",
+    "portrait": "art/portraits/1407.webp"
+  },
+  {
+    "id": "1507",
+    "name": "赞妮",
+    "preset": "赞妮",
+    "aliases": [
+      "zn",
+      "zanni"
+    ],
+    "element": "衍射",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1507.webp",
+    "portrait": "art/portraits/1507.webp"
+  },
+  {
+    "id": "1408",
+    "name": "漂泊者·气动",
+    "preset": "风主",
+    "aliases": [
+      "风主",
+      "fz",
+      "fengzhu",
+      "风漂",
+      "气动漂泊者",
+      "漂泊者气动"
+    ],
+    "element": "气动",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1408.webp",
+    "portrait": "art/portraits/1408.webp",
+    "maleId": "1406",
+    "maleAvatar": "art/avatars/1406.webp",
+    "malePortrait": "art/portraits/1406.webp"
+  },
+  {
+    "id": "1607",
+    "name": "坎特蕾拉",
+    "preset": "坎特蕾拉",
+    "aliases": [
+      "ktll",
+      "sm",
+      "kanteleila",
+      "坎特雷拉",
+      "坎特",
+      "水母"
+    ],
+    "element": "湮灭",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1607.webp",
+    "portrait": "art/portraits/1607.webp"
+  },
+  {
+    "id": "1206",
+    "name": "布兰特",
+    "preset": "布兰特",
+    "aliases": [
+      "blt",
+      "bulante",
+      "船长"
+    ],
+    "element": "热熔",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1206.webp",
+    "portrait": "art/portraits/1206.webp"
+  },
+  {
+    "id": "1506",
+    "name": "菲比",
+    "preset": "菲比",
+    "aliases": [
+      "fb",
+      "feibi"
+    ],
+    "element": "衍射",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1506.webp",
+    "portrait": "art/portraits/1506.webp"
+  },
+  {
+    "id": "1606",
+    "name": "洛可可",
+    "preset": "洛可可",
+    "aliases": [
+      "lkk",
+      "luokeke"
+    ],
+    "element": "湮灭",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1606.webp",
+    "portrait": "art/portraits/1606.webp"
+  },
+  {
+    "id": "1107",
+    "name": "珂莱塔",
+    "preset": "珂莱塔",
+    "aliases": [
+      "klt",
+      "td",
+      "kelaita",
+      "冰枪",
+      "柯莱塔"
+    ],
+    "element": "冷凝",
+    "weapon": "佩枪",
+    "rarity": 5,
+    "avatar": "art/avatars/1107.webp",
+    "portrait": "art/portraits/1107.webp"
+  },
+  {
+    "id": "1504",
+    "name": "灯灯",
+    "preset": "灯灯",
+    "aliases": [
+      "dd",
+      "dengdeng"
+    ],
+    "element": "导电",
+    "weapon": "长刃",
+    "rarity": 4,
+    "avatar": "art/avatars/1504.webp",
+    "portrait": "art/portraits/1504.webp"
+  },
+  {
+    "id": "1603",
+    "name": "椿",
+    "preset": "椿",
+    "aliases": [
+      "camellya",
+      "chun",
+      "小椿",
+      "小春"
+    ],
+    "element": "湮灭",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1603.webp",
+    "portrait": "art/portraits/1603.webp"
+  },
+  {
+    "id": "1106",
+    "name": "釉瑚",
+    "preset": "釉瑚",
+    "aliases": [
+      "yh",
+      "youhu"
+    ],
+    "element": "冷凝",
+    "weapon": "臂铠",
+    "rarity": 4,
+    "avatar": "art/avatars/1106.webp",
+    "portrait": "art/portraits/1106.webp"
+  },
+  {
+    "id": "1505",
+    "name": "守岸人",
+    "preset": "守岸人",
+    "aliases": [
+      "sar",
+      "xa",
+      "shouanren",
+      "守岸",
+      "小岸",
+      "岸宝"
+    ],
+    "element": "衍射",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1505.webp",
+    "portrait": "art/portraits/1505.webp"
+  },
+  {
+    "id": "1305",
+    "name": "相里要",
+    "preset": "相里要",
+    "aliases": [
+      "xly",
+      "xiangliyao",
+      "里哥"
+    ],
+    "element": "导电",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1305.webp",
+    "portrait": "art/portraits/1305.webp"
+  },
+  {
+    "id": "1105",
+    "name": "折枝",
+    "preset": "折枝",
+    "aliases": [
+      "zz",
+      "zhezhi",
+      "折纸"
+    ],
+    "element": "冷凝",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1105.webp",
+    "portrait": "art/portraits/1105.webp"
+  },
+  {
+    "id": "1205",
+    "name": "长离",
+    "preset": "长离",
+    "aliases": [
+      "cl",
+      "changli",
+      "凤凰"
+    ],
+    "element": "热熔",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1205.webp",
+    "portrait": "art/portraits/1205.webp"
+  },
+  {
+    "id": "1304",
+    "name": "今汐",
+    "preset": "今汐",
+    "aliases": [
+      "jx",
+      "xx",
+      "jinxi",
+      "今夕",
+      "令尹",
+      "汐汐"
+    ],
+    "element": "衍射",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1304.webp",
+    "portrait": "art/portraits/1304.webp"
+  },
+  {
+    "id": "1302",
+    "name": "吟霖",
+    "preset": "吟霖",
+    "aliases": [
+      "yl",
+      "yinlin"
+    ],
+    "element": "导电",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1302.webp",
+    "portrait": "art/portraits/1302.webp"
+  },
+  {
+    "id": "1102",
+    "name": "散华",
+    "preset": "散华",
+    "aliases": [
+      "sh",
+      "sanhua",
+      "散花"
+    ],
+    "element": "冷凝",
+    "weapon": "迅刀",
+    "rarity": 4,
+    "avatar": "art/avatars/1102.webp",
+    "portrait": "art/portraits/1102.webp"
+  },
+  {
+    "id": "1103",
+    "name": "白芷",
+    "preset": "白芷",
+    "aliases": [
+      "bz",
+      "baizhi"
+    ],
+    "element": "冷凝",
+    "weapon": "音感仪",
+    "rarity": 4,
+    "avatar": "art/avatars/1103.webp",
+    "portrait": "art/portraits/1103.webp"
+  },
+  {
+    "id": "1104",
+    "name": "凌阳",
+    "preset": "凌阳",
+    "aliases": [
+      "ly",
+      "xb",
+      "lingyang",
+      "雪豹"
+    ],
+    "element": "冷凝",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1104.webp",
+    "portrait": "art/portraits/1104.webp"
+  },
+  {
+    "id": "1202",
+    "name": "炽霞",
+    "preset": "炽霞",
+    "aliases": [
+      "cx",
+      "chixia",
+      "赤霞"
+    ],
+    "element": "热熔",
+    "weapon": "佩枪",
+    "rarity": 4,
+    "avatar": "art/avatars/1202.webp",
+    "portrait": "art/portraits/1202.webp"
+  },
+  {
+    "id": "1203",
+    "name": "安可",
+    "preset": "安可",
+    "aliases": [
+      "ak",
+      "anke"
+    ],
+    "element": "热熔",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1203.webp",
+    "portrait": "art/portraits/1203.webp"
+  },
+  {
+    "id": "1204",
+    "name": "莫特斐",
+    "preset": "莫特斐",
+    "aliases": [
+      "mtf",
+      "motefei"
+    ],
+    "element": "热熔",
+    "weapon": "佩枪",
+    "rarity": 4,
+    "avatar": "art/avatars/1204.webp",
+    "portrait": "art/portraits/1204.webp"
+  },
+  {
+    "id": "1301",
+    "name": "卡卡罗",
+    "preset": "卡卡罗",
+    "aliases": [
+      "kkl",
+      "ciaciallo",
+      "kakaluo",
+      "牢卡"
+    ],
+    "element": "导电",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1301.webp",
+    "portrait": "art/portraits/1301.webp"
+  },
+  {
+    "id": "1303",
+    "name": "渊武",
+    "preset": "渊武",
+    "aliases": [
+      "yw",
+      "yuanwu"
+    ],
+    "element": "导电",
+    "weapon": "臂铠",
+    "rarity": 4,
+    "avatar": "art/avatars/1303.webp",
+    "portrait": "art/portraits/1303.webp"
+  },
+  {
+    "id": "1402",
+    "name": "秧秧",
+    "preset": "秧秧",
+    "aliases": [
+      "yy",
+      "yangyang"
+    ],
+    "element": "气动",
+    "weapon": "迅刀",
+    "rarity": 4,
+    "avatar": "art/avatars/1402.webp",
+    "portrait": "art/portraits/1402.webp"
+  },
+  {
+    "id": "1403",
+    "name": "秋水",
+    "preset": "秋水",
+    "aliases": [
+      "qs",
+      "qiushui"
+    ],
+    "element": "气动",
+    "weapon": "佩枪",
+    "rarity": 4,
+    "avatar": "art/avatars/1403.webp",
+    "portrait": "art/portraits/1403.webp"
+  },
+  {
+    "id": "1404",
+    "name": "忌炎",
+    "preset": "忌炎",
+    "aliases": [
+      "jy",
+      "jiyan",
+      "将军"
+    ],
+    "element": "气动",
+    "weapon": "长刃",
+    "rarity": 5,
+    "avatar": "art/avatars/1404.webp",
+    "portrait": "art/portraits/1404.webp"
+  },
+  {
+    "id": "1405",
+    "name": "鉴心",
+    "preset": "鉴心",
+    "aliases": [
+      "jianxin",
+      "jx"
+    ],
+    "element": "气动",
+    "weapon": "臂铠",
+    "rarity": 5,
+    "avatar": "art/avatars/1405.webp",
+    "portrait": "art/portraits/1405.webp"
+  },
+  {
+    "id": "1502",
+    "name": "漂泊者·衍射",
+    "preset": "光主",
+    "aliases": [
+      "光主",
+      "gz",
+      "guangzhu",
+      "光漂",
+      "衍射漂泊者",
+      "漂泊者衍射"
+    ],
+    "element": "衍射",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1502.webp",
+    "portrait": "art/portraits/1502.webp",
+    "maleId": "1501",
+    "maleAvatar": "art/avatars/1501.webp",
+    "malePortrait": "art/portraits/1501.webp"
+  },
+  {
+    "id": "1503",
+    "name": "维里奈",
+    "preset": "维里奈",
+    "aliases": [
+      "verina",
+      "wln",
+      "xw",
+      "weilinai",
+      "维妈",
+      "维利奈"
+    ],
+    "element": "衍射",
+    "weapon": "音感仪",
+    "rarity": 5,
+    "avatar": "art/avatars/1503.webp",
+    "portrait": "art/portraits/1503.webp"
+  },
+  {
+    "id": "1601",
+    "name": "桃祈",
+    "preset": "桃祈",
+    "aliases": [
+      "tq",
+      "taoqi",
+      "桃祁"
+    ],
+    "element": "湮灭",
+    "weapon": "长刃",
+    "rarity": 4,
+    "avatar": "art/avatars/1601.webp",
+    "portrait": "art/portraits/1601.webp"
+  },
+  {
+    "id": "1602",
+    "name": "丹瑾",
+    "preset": "丹瑾",
+    "aliases": [
+      "dj",
+      "danjin",
+      "丹谨"
+    ],
+    "element": "湮灭",
+    "weapon": "迅刀",
+    "rarity": 4,
+    "avatar": "art/avatars/1602.webp",
+    "portrait": "art/portraits/1602.webp"
+  },
+  {
+    "id": "1604",
+    "name": "漂泊者·湮灭",
+    "preset": "暗主",
+    "aliases": [
+      "暗主",
+      "az",
+      "anzhu",
+      "暗漂",
+      "湮灭漂泊者",
+      "漂泊者湮灭"
+    ],
+    "element": "湮灭",
+    "weapon": "迅刀",
+    "rarity": 5,
+    "avatar": "art/avatars/1604.webp",
+    "portrait": "art/portraits/1604.webp",
+    "maleId": "1605",
+    "maleAvatar": "art/avatars/1605.webp",
+    "malePortrait": "art/portraits/1605.webp"
+  }
+]
