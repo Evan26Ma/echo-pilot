@@ -1,5 +1,5 @@
 'use strict';
-const blankItem=()=>({name:'',set:'',rows:[],score:null,role:'',note:'',warnings:[],source:'手动录入'});
+const blankItem=()=>({name:'',set:'',rows:[],score:null,role:'',note:'',owner:'mine',label:'',warnings:[],source:'手动录入'});
 const J={item:blankItem(),uid:'',batch:[],batchIndex:-1,result:null,error:'',version:0,calcTimer:null,loading:false,
   text:'',tested:false,planKey:'',rawImage:'',pending:false,refScore:null,saved:false,metaOpen:false,solverOpen:false};
 const gradeLabels=['C','B','A','S','SS','SSS'];
@@ -91,7 +91,7 @@ function batchBar(){
  if(!n)return '';
  return `<div class="batchbar">${icon('library')}<b>导入清单</b><span>已保存 ${J.batch.filter(x=>x.saved).length} / ${n}</span>
     <select id="pickImport" aria-label="切换导入记录">${J.batch.map((x,i)=>option(i,`${i+1} · ${x.item.role||byId[x.plan.role].name} · ${x.item.name||'未命名'} · ${x.item.cost?x.item.cost+'C':'待核对'} ${x.saved?'✓':x.pending?'待核对':''}`,J.batchIndex)).join('')}</select>
-    <button class="link" data-a="batchReview">查看清单 · 批量保存</button><button class="icon-btn" data-a="endBatch" title="结束本次导入">${icon('x')}</button></div>`;
+    <button class="link" data-a="batchReview">勾选保存 · 导入清单</button><button class="icon-btn" data-a="endBatch" title="结束本次导入">${icon('x')}</button></div>`;
 }
 views.score=()=>{
   fixModel();
@@ -124,7 +124,15 @@ views.score=()=>{
         ${!J.item.rows.length?'<div class="quick-paste-hint">'+icon('pic',15)+'<span>懒得手选？直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴游戏截图，或点上方「读取鸣潮窗口」自动填表。</span></div>':''}
         ${itemInfo()}
         <div id="review">${reviewBox()}</div>
-        <div class="save-row"><button class="btn" id="saveBtn" data-a="save">${icon('library',15)}${J.uid?'保存修改':'保存到声骸库'}</button></div>
+        <div class="save-row ownership">
+          <select id="itemOwner" aria-label="声骸归属">${choices(ownerTitles,J.item.owner)}</select>
+          <input id="itemLabel" value="${esc(J.item.label)}" maxlength="24" placeholder="标记，如主号、好友名" aria-label="自定义标记">
+          <button class="btn" id="saveBtn" data-a="save">${icon('library',15)}${J.uid?'保存修改':'保存到声骸库'}</button></div>
+        <div class="save-next">
+          <button class="link" data-a="view" data-v="library">查看声骸库</button>
+          ${J.uid?'<button class="link" id="savedToGroup" data-a="savedToGroup">选入组合</button>':''}
+          <button class="link" data-a="groupList">我的组合 · ${D.groups.length}</button>
+        </div>
       </section>
       <section class="panel analysis">
         <div class="row"><h3 id="ruleTitle">${esc(model.title.split(' · ')[0])}</h3><small id="scoreScope"></small></div>
@@ -193,9 +201,12 @@ inputs.echoName=el=>{J.item.name=el.value;dirty();$('#review').innerHTML=reviewB
 inputs.remark=el=>{J.item.note=el.value;dirty()};
 changes.echoSet=el=>{J.item.set=el.value;dirty();$('#review').innerHTML=reviewBox()};
 inputs.original=el=>{J.item.score=el.value===''?null:Number(el.value);dirty();paintResult()};
+changes.itemOwner=el=>{J.item.owner=el.value;dirty();cacheDraft()};
+inputs.itemLabel=el=>{J.item.label=el.value;dirty();cacheDraft()};
 function dirty(){J.saved=false;saveState()}
 function saveState(){
  let b=$('#saveBtn');if(!b)return;
+ if($('#savedToGroup'))$('#savedToGroup').disabled=!J.saved||J.saving;
  b.disabled=!validDraft(J)||J.saved||J.saving||J.loading;
  if(J.saved)b.innerHTML=icon('check')+'已保存';
  else b.innerHTML=icon('library')+(J.uid?'保存修改':'保存到声骸库');

@@ -1,5 +1,5 @@
 'use strict';
-const L={q:'',role:'',cost:'',order:'recent',layout:'grid',page:0,limit:24,items:new Map(),strict:false,erMin:0,erKey:''};
+const L={q:'',role:'',cost:'',owner:'',order:'recent',layout:'grid',page:0,limit:24,items:new Map(),selected:new Set(),strict:false,erMin:0,erKey:''};
 const schemeName=p=>p.scheme==='team'?'配队优先级':p.scheme==='xw'?'小维单件评分':modelChoices(p).find(m=>m.key===p.scheme)?.title||'旧版预设';
 const findRecord=uid=>D.library.find(c=>c.uid===uid);
 const hdate=s=>String(s||'').replace('T',' ').slice(0,16).replaceAll('-','.');
@@ -12,10 +12,11 @@ function libraryCard(r){
  const scoreHtml=grade?`<small>小维 · ${grade.label}</small><strong>${fmt(score)}</strong><div class="score-rail"><i style="width:${pctW}%"></i></div>`:
    `<small>${a.score==null?'待补全':'仅原分'}</small><strong>${fmt(a.score)}</strong>`;
  return `<article class="vault-card panel ${tier}">
+   <label class="select-card"><input type="checkbox" data-change="libSelect" data-v="${uid}" ${L.selected.has(uid)?'checked':''} aria-label="选择 ${esc(a.name||'声骸')}"></label>
    <div class="record-head"><div class="mini" style="--el:${elements[c.element]}">${avatar(c,true)}</div>
      <div class="cut"><b title="${esc(a.name)}">${esc(a.name||c.name+'的声骸')}</b><small>${esc(c.name)} · ${esc(t.name)}</small></div>
      <div class="record-score">${scoreHtml}</div></div>
-   <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>
+   <div class="record-sub">${costBadge(p.cost)}<b>${esc(prettyMain(p.main))}</b><span>${esc(a.set||'合鸣未填写')}</span>${ownerBadge(a)}
        ${a.score!=null&&grade?`<em class="raw-tag">原分 ${fmt(a.score)}</em>`:''}
        ${warn?`<i class="caution-text" title="${esc(warn)}">${icon('info',14)}</i>`:''}</div>
    <div class="stat-chips">${a.rows.length?a.rows.map(([i,v])=>`<span class="${i<2?'crit':i===8?'eff':''}">${statName(i)} <b>${val(i,v)}</b></span>`).join(''):'<span>未录入副词条，暂不能重评</span>'}</div>
@@ -31,7 +32,7 @@ function libraryCard(r){
 function listCards(reset=false){
  const q=cleanName(L.q);
  const list=D.library.filter(c=>{
-   if((L.role&&c.plan.role!==L.role)||(L.cost&&c.plan.cost!==+L.cost))return false;
+   if((L.role&&c.plan.role!==L.role)||(L.cost&&c.plan.cost!==+L.cost)||(L.owner&&c.item.owner!==L.owner))return false;
    if(!q)return true;
    const a=c.item,p=c.plan,role=byId[p.role];
    return [role.name,...role.aliases,a.name,a.note,a.set,a.source,p.main,summary(a.rows),schemeName(p)].some(x=>cleanName(x).includes(q));
@@ -65,16 +66,18 @@ views.library=()=>{
  $('#main').innerHTML=`<div class="wrap">
    <div class="section-head"><h2>声骸库 <em>${D.library.length}</em></h2><div class="action-row">
     <button class="btn" data-a="export" ${D.library.length?'':'disabled'}>${icon('export')}导出备份</button>
-    <button class="btn" data-a="import">${icon('import')}导入 / 恢复</button>
+    <button class="btn" data-a="import">${icon('import')}导入 / 恢复</button><button class="btn" data-a="groupList">${icon('layers')}我的组合</button>
     <button class="btn prime" data-a="clear">${icon('plus')}新建声骸</button></div></div>
    ${planBanner(`<button class="btn" data-a="compare" ${D.library.length?'':'disabled'}>${icon('bars')}对比 ${S.cost}C · ${esc(prettyMain(S.main))}</button>
     <button class="btn prime" data-a="pickFive" ${D.library.length?'':'disabled'}>${icon('spark')}按配队挑五件</button>`)}
    <div class="library-tools"><div class="searchbox">${icon('search')}<input type="search" id="libQ" placeholder="搜索声骸、合鸣、词条或备注" value="${esc(L.q)}"></div>
    <button class="role-select" id="libRole" data-a="filterRole" aria-label="按角色筛选" ${roles.size?'':'disabled'}>${L.role?avatar(byId[L.role]):''}<span>${esc(byId[L.role]?.name||'全部角色')}</span>${icon('down',14)}</button>
+   <select id="libOwner" aria-label="按归属筛选">${option('','全部归属',L.owner)}${choices(ownerTitles,L.owner)}</select>
    <select id="libCost" aria-label="按 COST 筛选">${option('','全部 COST',L.cost)}${[4,3,1].map(n=>option(n,n+'C',L.cost)).join('')}</select>
    <select id="libOrder" aria-label="排序方式">${choices({recent:'最近保存',ratio:'小维评分 ↓',raw:'外部原分 ↓',cost:'COST ↓'},L.order)}</select>
    <div class="view-switch" role="group" aria-label="声骸库视图切换"><button data-a="libLayout" data-v="grid" class="${L.layout==='grid'?'on':''}" title="卡片视图" aria-pressed="${L.layout==='grid'}">${icon('grid',14)}<span>卡片</span></button><button data-a="libLayout" data-v="list" class="${L.layout==='list'?'on':''}" title="紧凑列表" aria-pressed="${L.layout==='list'}">${icon('list',14)}<span>列表</span></button></div>
    <span id="countResults" class="muted"></span></div>
+   <div class="library-selection" id="librarySelection"><span>已选 <b>${L.selected.size}</b> 件</span><button class="btn prime" data-a="selectedGroup" ${L.selected.size?'':'disabled'}>组合评分</button><button class="btn danger" data-a="selectedDelete" ${L.selected.size?'':'disabled'}>删除所选</button><button class="link" data-a="clearSelection">清除选择</button></div>
    <div id="vaultGrid" class="${L.layout==='list'?'list-view':''}"></div><div id="libPages" class="pagination"></div>
    <div class="page-note">${icon('info',14)}卡片按各记录的角色显示小维单件分。对比和挑选五件按当前角色重算，使用整个声骸库。</div>
  </div>`;
@@ -86,6 +89,12 @@ actions.libLayout=b=>{L.layout=b.dataset.v==='list'?'list':'grid';views.library(
 for(const [id,key] of Object.entries({libCost:'cost',libOrder:'order'})){
  changes[id]=el=>{L[key]=el.value;listCards(true)};
 }
+changes.libOwner=el=>{L.owner=el.value;listCards(true)};
+changes.libSelect=el=>{if(el.checked)L.selected.add(el.dataset.v);else L.selected.delete(el.dataset.v);listCards()};
+actions.clearSelection=()=>{L.selected.clear();listCards()};
+actions.selectedGroup=()=>{if(L.selected.size<1||L.selected.size>5)return flash('组合请选择 1 至 5 件',true);openNewGroup([...L.selected])};
+actions.selectedDelete=async()=>{const ids=[...L.selected];if(!ids.length)return;if(!confirm('删除所选 '+ids.length+' 件声骸？组合中的引用会留下空位。'))return;const r=await send('deleteMany',{uids:ids});D.library=D.library.filter(c=>!ids.includes(c.uid));L.selected.clear();if(r.groups)D.groups=r.groups;views.library();flash('已删除 '+ids.length+' 件声骸',false,'<button class="link" data-a="undoMany" data-v="'+r.token+'">撤销</button>',9000)};
+actions.undoMany=async b=>{const r=await send('restoreMany',{token:b.dataset.v});D.library=[...r.cards,...D.library];D.groups=r.groups;L.selected.clear();views.library();flash('已恢复 '+r.cards.length+' 件声骸')};
 actions.clearFilters=()=>{Object.assign(L,{role:'',cost:'',q:'',page:0});views.library()};
 actions.libPage=b=>{L.page+=+b.dataset.v;listCards();$('#main').scrollTop=0};
 function openCard(uid,p=null){

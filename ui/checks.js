@@ -59,6 +59,7 @@ async function testFlow(name){
      if(!D.prefs.plan)expect(S.role==='1213'&&team().set==='逆光跃彩之约×5','空库首次打开为安娜逆光队');
      for(const c of D.library)await send('delete',{uid:c.uid});
      D.library=[];
+     for(const g of D.groups)await send('deleteGroup',{uid:g.uid});D.groups=[];
    }
    S.q='';S.starOnly=false;S.element='';S.starred=[];setRole('1311');setTeam(0);show('guide');
    expect(D.roles.length===63&&Object.values(D.plans).flatMap(x=>x.teams).length===170,'角色库计数');
@@ -133,7 +134,7 @@ async function testFlow(name){
    expect(J.batch.length===6&&!J.pending,'批量导入计划');
    await actions.batchReview();
    expect($$('.batch-score b').length===6&&/小维 \d+\.\d{2}/.test($('.batch-score b').textContent),'批量导入逐件评分');
-   await actions.saveBatch($('#modal [data-a="saveBatch"]'));
+   actions.batchAll({dataset:{v:"all"}}); await actions.saveBatch($('#modal [data-a="saveBatch"]'));
    expect(D.library.length===6&&J.batch.every(x=>x.saved),'批量保存');
    clearDraft();show('library');
    expect($$('.vault-card').length===6&&$('.record-score strong').textContent===fmt(D.library[0].xwScore),'声骸库卡片显示小维分数');
@@ -153,6 +154,16 @@ async function testFlow(name){
    $('#faceQuery').value='sar';scoreFaces();$('.fit-face').click();
    expect($('#reRole').value==='1505'&&$('#reTeam').options.length===D.plans['1505'].teams.length&&S.role==='1311','重评弹窗换头像且不改原配装');
    closeModal();cleanView();
+ }else if(name==='groups'){
+   clearDraft();show('library');L.selected=new Set(D.library.slice(0,5).map(c=>c.uid));listCards();
+   actions.selectedGroup();await until(()=>$('.group-page'),'打开组合评分');
+   expect($('.group-metrics').innerText.includes('小维'),'组合显示小维统计');
+   $('#groupName').value='自检组合';G.name='自检组合';await actions.groupSave();
+   expect(S.view==='groups'&&D.groups.length===1,'保存组合');
+   await actions.openGroup({dataset:{v:D.groups[0].uid}});
+   expect($('.group-page')&&$$('.group-piece').length===5,'打开组合并重算');
+   const old=D.groups[0].uid;D.groups=await send('deleteGroup',{uid:old});views.groups();
+   expect(!D.groups.length&&$('.empty'),'删除组合保留声骸');
  }else if(name==='pick'){
    await actions.pickFive();
    expect($$('.pick-row:enabled').length===5&&$('#modal').innerText.includes('五件齐全'),'挑选五件');

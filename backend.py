@@ -2,7 +2,7 @@
 import base64, gc, io, json, os, queue, secrets, sys, threading, time, traceback
 from core import ROOT, STATS, Solver, Stop, Budget, BudgetLimit, check, validate
 from rating import ROLES, FIRST, SETS, MAINS, ROLL, build_roles, source, config, finish_result, as_summary, echo_catalog
-from vault import Vault, short, clean_plan, make_card
+from vault import Vault, short, clean_plan, make_card, MAX_LIBRARY_BYTES, OWNERS
 
 TEST='--test' in sys.argv
 MAX_IMAGE=20*1024*1024
@@ -32,12 +32,12 @@ def automation_limits(d,plans):
     return p,conf,selected,Budget(pieces,tuners,xp),d.get('tag') is True
 
 def import_batch(txt,plans=None):
-    check(type(txt)==str and len(txt.encode())<=8*1024**2,'文本超过 8 MB')
+    check(type(txt)==str and len(txt.encode())<=MAX_LIBRARY_BYTES,'文本超过 16 MB')
     try:
         obj=json.loads(txt.lstrip('\ufeff')) if txt.lstrip('\ufeff \t\n\r').startswith('{') else None
     except ValueError: obj=None
-    if isinstance(obj,dict) and obj.get('format')=='EchoPilot/2':
-        items=obj.get('items')
+    if isinstance(obj,dict) and (obj.get('format')=='EchoPilot/2' or (obj.get('version')==2 and 'cards' in obj)):
+        items=obj.get('items') if obj.get('format')=='EchoPilot/2' else obj.get('cards')
         check(isinstance(items,list) and 1<=len(items)<=5000,'备份文件件数异常')
         converted=[]
         plans=plans or source('plans')
@@ -49,7 +49,7 @@ def import_batch(txt,plans=None):
             it=x['item']
             converted.append(dict(cost=p['cost'],main=p['main'],name=short(it.get('name')),role=short(it.get('role')) or ROLES[p['role']]['name'],
                  set=short(it.get('set')),note=short(it.get('note'),120),rows=rows,score=original,source=short(it.get('source')) or '本地备份',
-                 warnings=[],raw='',plan=p))
+                 owner=it['owner'],label=it['label'],warnings=[],raw='',plan=p))
         return converted
     from imports import parse_text
     return parse_text(txt)
@@ -126,7 +126,8 @@ class App:
         return finish_result(result,conf,rows,matched)
     def bootstrap(self):
         return dict(roles=build_roles(),stats=STATS,mains=MAINS,rolls=ROLL,plans=self.plans,sets=SETS,first=FIRST,
-                    echoes=echo_catalog(),prefs=self.vault.prefs,library=self.vault.cards,notice=self.vault.notice,test=self.test)
+                    echoes=echo_catalog(),prefs=self.vault.prefs,library=self.vault.cards,groups=self.vault.groups,
+                    notice=self.vault.notice,test=self.test)
     def slot_spec(self,p,sonata):
         t=self.plans[p['role']]['teams'][p['team']]
         return dict(cost=p['cost'],main=p['main'],sets=[sonata],lead=t['first'],primary=p['slot']==t['lead'])
@@ -234,6 +235,16 @@ class App:
         if op=='save':return self.vault.add(d['items'],d.get('uid'))
         if op=='delete':return self.vault.remove(d['uid'])
         if op=='restore':return self.vault.undo(d['uid'])
+        if op=='setOwner':return self.vault.set_owner(d['uids'],d['owner'],d.get('label'))
+        if op=='saveGroup':return self.vault.save_group(d)
+        if op=='deleteGroup':return self.vault.delete_group(d['uid'])
+        if op=='restoreGroup':return self.vault.restore_group(d['uid'])
+        if op=='deleteMany':return self.vault.remove_many(d['uids'])
+        if op=='restoreMany':return self.vault.restore_many(d['token'])
+        if op=='appendArchive':return self.vault.append_archive(d['text'])
+        if op=='groupScore':
+            from loadout import group_score
+            return group_score(self.vault.cards,self.plans,d)
         if op=='export':return self.vault.export()
         if op=='score':return self.score(d['plan'],d['rows'])
         if op=='practice':
@@ -250,7 +261,10 @@ class App:
             return dict(cards=cards,plans=plans)
         if op=='recommend':
             from loadout import recommend
-            return recommend(self.vault.cards,self.plans,d)
+            owner=d.get('owner','')
+            check(owner=='' or owner in OWNERS,'请选择声骸归属')
+            pool=[c for c in self.vault.cards if not owner or c['item']['owner']==owner]
+            return recommend(pool,self.plans,d)
         if op=='suitable':
             from loadout import suitable
             return suitable(self.plans,d)

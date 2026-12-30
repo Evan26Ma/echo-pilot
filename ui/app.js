@@ -141,7 +141,7 @@ function loadPlan(p){
 }
 function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slot].includes(S.main)}
 function drawHeader(){
-  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.1.4</span></div></div>
+  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.2.0</span></div></div>
     <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
     <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':`<button data-a="tour" class="tour-btn" title="手把手带你走一遍主流程">${icon('compass',14)}<span>新手引导</span></button><span class="online"><i></i>本地引擎</span>`}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
@@ -258,7 +258,7 @@ actions.details=()=>{
     <details><summary>${esc(t.source)}与资料来源</summary><p>${t.inferred?'部分建议由套装效果和队友机制推导。':'来自小维公开攻略图的整理。'} 评分权重来自独立的角色快照，分数不直接计算整队伤害。</p>
     ${t.sources.map(x=>`<p class="source-url">${esc(decodeURI(x))}</p>`).join('')}</details>`);
 };
-actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.1.4',`<h3>常用快捷键</h3>
+actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.2.0',`<h3>常用快捷键</h3>
 <p><kbd>Ctrl + V</kbd> 直接粘贴剪贴板截图（支持 Win+Shift+S / 微信 / QQ / 复制的图片文件）在本地识别并评分，在角色配装、声骸评分、声骸库与导入弹窗均可直接触发；在评分页未选中输入框时也支持直接粘贴小维文本或 JSON。<br>
 <kbd>Ctrl + U</kbd> 快速选择本地截图文件上传识别。<br>
 <kbd>F8</kbd> 后台强化运行中立即停止后续操作。<br>
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     D=await send('bootstrap');
     byId=Object.fromEntries(D.roles.map(c=>[c.id,c]));sets=Object.fromEntries(Object.values(D.sets).map(s=>[s.name,s]));
     $('#echoNames').innerHTML=D.echoes.map(e=>`<option value="${esc(e.name)}">${e.costHint?(e.cost?'':'推算 ')+e.costHint+'C · ':''}${esc(e.sets.join(' / '))}</option>`).join('');
-    S.starred=D.prefs.favorites||[];S.teams=D.prefs.teams||{};S.male=!!D.prefs.male;
+    D.groups=Array.isArray(D.groups)?D.groups:[];S.starred=D.prefs.favorites||[];S.teams=D.prefs.teams||{};S.male=!!D.prefs.male;
     if(D.prefs.plan)loadPlan(D.prefs.plan);else setTeam(0);
     $('#app').innerHTML='<header id="bar"></header><main id="main"></main>';show('guide');
     if(D.notice)flash(D.notice,true,'',8000);

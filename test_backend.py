@@ -186,6 +186,110 @@ class Storage(unittest.TestCase):
         self.assertEqual(v2.prefs['teams'],{'1311':1})
         self.assertFalse(v2.notice)
 
+    def anna_group(self):
+        items=json.loads((ROOT/'examples'/'04-安娜-逆光跃彩之约.json').read_text('utf-8-sig'))['items']
+        saved=self.app.handle('save',dict(items=items))
+        return dict(name='逆光 · 日常',role='1213',team=0,uids=[c['uid'] for c in saved[:5]])
+
+    def test_saved_groups_reopen_rescore_and_swap_without_copies(self):
+        g=self.anna_group()
+        call=self.app.handle
+        result=call('groupScore',g)
+        self.assertEqual([x['score'] for x in result['picks']],[41.81,41.37,41.85,44.13,39.92])
+        self.assertEqual((result['total'],result['stats']['共鸣效率'],result['warnings']),(209.08,10,[]))
+        rec=call('saveGroup',g)
+        self.assertEqual(Vault(self.folder,PLANS).groups,[rec])
+        self.assertEqual(call('bootstrap',{})['groups'],[rec])
+        rec=dict(rec,uids=rec['uids'][:])
+        rec['uids'][3]=self.v.cards[5]['uid']
+        self.assertEqual(call('groupScore',rec)['total'],202.63)
+        self.assertEqual(call('groupScore',rec)['stats']['共鸣效率'],20)
+        self.assertEqual(self.v.groups[0]['uids'],g['uids'])
+        updated=call('saveGroup',rec)
+        self.assertEqual((len(self.v.cards),len(self.v.groups)),(7,1))
+        self.assertEqual(updated['uid'],rec['uid'])
+        self.assertEqual(Vault(self.folder,PLANS).groups,[updated])
+        other=call('groupScore',dict(rec,role='1311'))
+        self.assertNotEqual(other['total'],202.63)
+        self.assertEqual([p['uid'] for p in other['picks']],rec['uids'])
+        # Editing the same item changes the group without taking new screenshots.
+        changed=self.v.cards[5]
+        call('save',dict(items=[dict(changed,item=dict(changed['item'],rows=[] ,score=987))],uid=changed['uid']))
+        result=call('groupScore',updated)
+        self.assertEqual((result['scored'],result['total']),(4,164.95))
+        self.assertIsNone(result['picks'][3]['score'])
+        self.assertTrue(any('原分' in w for w in result['warnings']))
+
+    def test_groups_removal_and_undo_do_not_discard_other_edits(self):
+        g=self.anna_group()
+        call=self.app.handle
+        a=call('saveGroup',g)
+        b=call('saveGroup',dict(g,name='另一套'))
+        orig=self.v.cards[:]
+        deleted=call('deleteMany',dict(uids=g['uids'][::2]))
+        self.assertEqual(len(self.v.cards),4)
+        self.assertEqual([x['uids'] for x in Vault(self.folder,PLANS).groups],[g['uids'][1::2]]*2)
+        revised=call('saveGroup',dict(b,uids=[orig[6]['uid']]))
+        restored=call('restoreMany',dict(token=deleted['token']))
+        self.assertEqual(restored['positions'],[0,2,4])
+        self.assertEqual(self.v.cards,orig)
+        self.assertEqual(self.v.groups,[revised,a])
+        with self.assertRaises(Stop):call('restoreMany',dict(token=deleted['token']))
+        self.assertEqual(call('deleteGroup',a),[revised])
+        self.assertEqual(len(self.v.cards),7)
+        self.assertEqual(call('restoreGroup',a),[a,revised])
+        call('deleteMany',dict(uids=g['uids']))
+        self.assertEqual(call('groupScore',self.v.groups[0])['scored'],0)
+        self.assertEqual(Vault(self.folder,PLANS).groups[0]['uids'],[])
+
+    def test_ownership_old_database_and_pool_filters(self):
+        g=self.anna_group()
+        call=self.app.handle
+        self.assertTrue(all(x['item']['owner']=='reference' for x in self.v.cards))
+        rules=dict(plan=self.v.cards[0]['plan'],owner='mine')
+        self.assertEqual(call('recommend',rules)['count'],0)
+        chosen=call('setOwner',dict(uids=g['uids'],owner='mine',label='主号'))
+        self.assertEqual(len(chosen),5)
+        self.assertEqual(call('recommend',rules)['total'],209.08)
+        self.assertEqual(self.v.cards[5]['item']['owner'],'reference')
+        self.assertEqual(Vault(self.folder,PLANS).cards[2]['item']['label'],'主号')
+        raw=json.loads(self.v.path.read_text('utf8'))
+        raw.pop('groups')
+        for x in raw['cards']:
+            x['item'].pop('owner');x['item'].pop('label')
+        raw['cards'][0]['item']['source']='旧版手动录入'
+        self.v.path.write_text(json.dumps(raw),'utf8')
+        v=Vault(self.folder,PLANS)
+        self.assertEqual(v.groups,[])
+        self.assertEqual([x['item']['owner'] for x in v.cards[:2]],['unknown','reference'])
+
+    def test_group_validation_and_backup_round_trip(self):
+        g=self.anna_group();call=self.app.handle
+        call('setOwner',dict(uids=g['uids'],owner='mine',label='自用'))
+        original=call('saveGroup',g)
+        before=self.v.path.read_bytes()
+        for bad in (g,dict(g,name=' '),dict(g,name={}),dict(g,role='x'),dict(g,team=-1),
+                    dict(g,uids=[]),dict(g,uids=['a'*18]),dict(g,uids=g['uids'][:1]*2),
+                    dict(g,uids=g['uids']+[self.v.cards[6]['uid']])):
+            with self.assertRaises(Stop):call('saveGroup',bad)
+        exported=Path(call('export',{})).read_text('utf8')
+        self.assertEqual(import_batch(exported)[0]['label'],'自用')
+        self.assertEqual(import_batch(before.decode())[0]['owner'],'mine')
+        for bad in ({'uids':['b'*18]},{'uids':g['uids'][:1]*2},{'name':None}):
+            obj=json.loads(exported);obj['groups'][0].update(bad)
+            with self.assertRaises(Stop):call('appendArchive',dict(text=json.dumps(obj)))
+        self.assertEqual(before,self.v.path.read_bytes())
+        copy=call('appendArchive',dict(text=exported))
+        group=copy['groups'][0]
+        self.assertNotEqual(group['uid'],original['uid'])
+        self.assertEqual(group['name'],original['name']+' (2)')
+        self.assertFalse(set(group['uids']).intersection(g['uids']))
+        self.assertEqual(group['uids'],[c['uid'] for c in copy['cards'][:5]])
+        self.assertEqual(call('groupScore',group)['total'],209.08)
+        self.assertEqual(Vault(self.folder,PLANS).groups,self.v.groups)
+        clone=call('appendArchive',dict(text=before.decode()))
+        self.assertEqual(clone['groups'][0]['name'],original['name']+' (3)')
+
     def test_old_schemes_keep_their_plan_and_do_not_control_xw_scores(self):
         old=card(orig=0)
         old['plan']['scheme']='team'

@@ -37,10 +37,11 @@ function parseDraft(src,asPicture=false){
  const main=D.mains[cost].includes(src.main)?src.main:fallback;
  item.cost=cost;item.main=main;
  const p={role:id,team:i,slot,cost,main,scheme:'xw',target:35,objective:'tuner'};
+ if(!src.owner)item.owner=/示例|样例|模拟/.test(src.source)?'reference':/^鸣潮(窗口|截图)/.test(src.source)?'mine':'unknown';
  item.warnings=[...new Set(item.warnings)];
  return {plan:p,item,pending:asPicture||item.warnings.length>0,saved:false};
 }
-const hasContent=()=>!!(J.uid||J.item.rows.length||J.item.score!=null||J.item.name||J.item.set||J.item.note||J.item.raw||J.pending);
+const hasContent=()=>!!(J.uid||J.item.rows.length||J.item.score!=null||J.item.name||J.item.set||J.item.note||J.item.label||J.item.raw||J.pending);
 function cacheDraft(){
  if(!J.batch[J.batchIndex])return;
  Object.assign(J.batch[J.batchIndex],{plan:J.parked||plan(),item:J.item,pending:J.pending,saved:J.saved,uid:J.uid});
@@ -87,7 +88,7 @@ const demoRows=[[[0,99],[1,174],[7,430],[3,100]],[[0,75],[1,150],[7,430],[3,100]
 function useDemo(i=0){
  clearDraft();setRole('1311');setTeam(0);syncSlot(0);
  S.objective='tuner';S.scheme='xw';S.target=35;
- replaceDraft({item:{...blankItem(),source:'视频示例 '+(i?'B':'A'),rows:duplicate(demoRows[i]),name:team().first,set:team().parts[0].name,role:role().name}});
+ replaceDraft({item:{...blankItem(),owner:'reference',source:'视频示例 '+(i?'B':'A'),rows:duplicate(demoRows[i]),name:team().first,set:team().parts[0].name,role:role().name}});
 }
 actions.demo=()=>openModal('同样四条，最后一段还要不要升？',`<p>按心的 4C 暴击主词条、小维单件评分、35 分目标和优先节省调谐器计算。两件声骸只有双暴的档位不同。</p>
  <div class="samples">${demoRows.map((rows,i)=>`<button data-a="useDemo" data-v="${i}"><b>示例 ${i?'B':'A'}</b><span>${summary(rows)}</span>${icon('arrow')}</button>`).join('')}</div><p>选择一个示例载入评分页，不会操作游戏，也不会自动入库。</p>`);
@@ -98,7 +99,7 @@ function updateCards(news,uid=''){
  drawHeader();
 }
 function cardRequest(d){
- return {plan:d.plan,item:{rows:d.item.rows,name:d.item.name,set:d.item.set,role:d.item.role,score:d.item.score,source:d.item.source,note:d.item.note}};
+ return {plan:d.plan,item:{rows:d.item.rows,name:d.item.name,set:d.item.set,role:d.item.role,score:d.item.score,source:d.item.source,note:d.item.note,owner:d.item.owner,label:d.item.label}};
 }
 function validDraft(d){
  return !d.pending&&(d.item.rows.length>0||d.item.score!=null)&&d.item.rows.every(r=>r[1])
@@ -148,9 +149,11 @@ function putImports(items,picture=null){
  const entries=items.map(x=>parseDraft(x,!!picture));
  clearDraft();
  if(picture&&picture!==true)J.rawImage=URL.createObjectURL(picture);
+ batchSettings={owner:'',label:''};
  if(entries.length>1)J.batch=entries;
  replaceDraft(entries[0],entries.length>1?0:-1);
  const left=entries.filter(x=>x.pending).length;
+ if(entries.length>1&&!left){actions.batchReview().catch(report);return}
  flash('已读入 '+entries.length+' 件'+(left?'，其中 '+left+' 件需核对':'，请查看评分后保存'));
 }
 const importExample='角色：心\n声骸：共鸣回响·天演溯心\n套装：衔梦照世之心\n4C 主词条：暴击 22%\n副词条：暴击 9.9% 暴击伤害 17.4% 生命 430 防御 10.0%\n单件评分：30.15';
@@ -158,7 +161,7 @@ function importDialog(){
  openModal('导入小维评分或 JSON',`<p>粘贴小维机器人的单件结果、角色面板 JSON、Echo Studio 词条，或选择工坊导出的备份。识别后可以逐件核对。</p>
     <div class="row import-row"><b>粘贴内容</b><button data-a="example" class="link">填入示例</button></div>
     <textarea id="pasteArea" rows="8" spellcheck="false" placeholder="${esc(importExample)}"></textarea>
-    <div class="row"><span class="muted">UTF-8 文本或 JSON，最大 8 MB</span><button class="link" data-a="selectText">${icon('import',14)}从文件读取</button></div>
+    <div class="row"><span class="muted">UTF-8 文本或 JSON，最大 16 MB</span><button class="link" data-a="selectText">${icon('import',14)}从文件读取</button></div>
     <div class="notice">如果手上只有一张评分卡，可以选择截图或直接按 Ctrl + V 粘贴图片。</div>`,
     '<button class="btn" data-a="selectImage">'+icon('pic')+'导入截图</button><button class="btn prime" data-a="parseText">'+icon('check')+'识别内容</button>','wide');
  $('#pasteArea').focus();
@@ -197,12 +200,12 @@ $('#modal').addEventListener('cancel',e=>{
 actions.parseText=()=>{
  const text=$('#pasteArea').value.trim();
  if(!text)return flash('请先粘贴内容或选择文件',true);
- if(new Blob([text]).size>8*1024*1024)return flash('文件超过 8 MB，请拆分后再导入',true);
- return readSource(()=>send('parse',{text}),'正在读取声骸和外部分数…',null,true);
+ if(new Blob([text]).size>16*1024*1024)return flash('文件超过 16 MB，请拆分后再导入',true);
+ return importText(text,true);
 };
 changes.textFile=async el=>{
  const file=el.files[0];if(!file)return;
- if(file.size>8*1024*1024)return flash('文件超过 8 MB，请拆分后再导入',true);
+ if(file.size>16*1024*1024)return flash('文件超过 16 MB，请拆分后再导入',true);
  if(!$('#pasteArea'))return;
  const text=await file.text();if(!$('#pasteArea'))return;
  $('#pasteArea').value=text;
@@ -238,8 +241,8 @@ document.addEventListener('paste',e=>{
  const text=(e.clipboardData?.getData('text/plain')||'').trim();
  if(text.length<8)return;
  e.preventDefault();
- if(new Blob([text]).size>8*1024*1024)return flash('粘贴内容超过 8 MB，请拆分后再导入',true);
- replaceAfterCheck(()=>readSource(()=>send('parse',{text}),'正在读取粘贴的声骸内容…'));
+ if(new Blob([text]).size>16*1024*1024)return flash('粘贴内容超过 16 MB，请拆分后再导入',true);
+ replaceAfterCheck(()=>importText(text));
 });
 document.addEventListener('keydown',e=>{
  if(!D||S.running||S.busy||$('#modal').open||e.altKey||e.metaKey||!(e.ctrlKey||e.metaKey))return;
@@ -256,17 +259,8 @@ actions.capture=()=>replaceAfterCheck(()=>readSource(async()=>(await send('captu
 let reviewPage=0;
 async function reviewBatch(){
  cacheDraft();
- const ready=J.batch.filter(x=>!x.saved&&!x.uid&&validDraft(x)),left=J.batch.filter(x=>!x.saved&&!validDraft(x));
- const edits=J.batch.filter(x=>!x.saved&&x.uid).length;
  const size=40,n=J.batch.length,count=Math.ceil(n/size),start=reviewPage*size;
- openModal('导入清单 · '+n+' 件',`<p>可新增 ${ready.length} 件　·　待核对或补全 ${left.length} 件　·　已保存 ${J.batch.filter(x=>x.saved).length} 件</p>
- <p>批量保存只新增已核对的记录，每次最多 500 件。${edits?'有 '+edits+' 件已入库的修改需单独保存。':''}点击任一行查看并修改。</p>
- <div class="import-list">${J.batch.slice(start,start+size).map((d,i)=>`<button class="import-item" data-a="pickEntry" data-v="${i+start}">
-  <small>${i+1+start}</small>${avatar(byId[d.plan.role],true)}<span><b>${esc(byId[d.plan.role].name)}　·　${esc(d.item.name||d.item.set||'未命名')}</b>
-  <small>${d.plan.cost}C　${esc(prettyMain(d.plan.main))}　·　${d.item.rows.length} 条　·　原分 ${fmt(d.item.score)}</small></span>
-  <span class="batch-score ${d.saved?'yes':validDraft(d)?'':'caution-text'}"><b>${d.item.rows.length?(d.item.rows.every(row=>row[1])?'小维 —':'待补全'):d.item.score==null?'待补全':'仅原分'}</b><small>${d.saved?'已保存':d.uid?'待单独保存':validDraft(d)?'可保存':'待核对'}</small></span>${icon('chev',14)}</button>`).join('')}</div>
-  ${count>1?`<div class="pagination"><button class="btn subtle" data-a="batchPage" data-v="-1" ${reviewPage===0?'disabled':''}>上一页</button>${reviewPage+1} / ${count}<button class="btn subtle" data-a="batchPage" data-v="1" ${reviewPage>=count-1?'disabled':''}>下一页</button></div>`:''}`,
-  `${left.length?'<button class="btn" data-a="pendingEntry">下一件待核对</button>':''}<button class="btn prime" data-a="saveBatch" ${!ready.length||J.saving?'disabled':''}>${icon('library')}保存 ${Math.min(500,ready.length)} 件</button>`,'wide');
+ paintReview(start,size,count);
  const labels=$$('#modal .batch-score b');
  const jobs=J.batch.slice(start,start+size).map((d,i)=>({d,label:labels[i]}))
    .filter(({d})=>d.item.rows.length&&d.item.rows.every(row=>row[1]));
@@ -292,22 +286,31 @@ actions.pendingEntry=()=>{
 actions.saveBatch=async b=>{
  if(J.saving)return;
  cacheDraft();
- const chosen=J.batch.filter(x=>!x.saved&&!x.uid&&validDraft(x)).slice(0,500);if(!chosen.length)return;
+ const chosen=J.batch.filter(x=>x.checked&&canBatchSave(x));
+ if(!chosen.length||chosen.length>500)return flash('请勾选 1 至 500 件可保存的声骸',true);
  J.saving=true;b.disabled=true;
  const items=chosen.map(cardRequest);
+ for(const {item} of items){
+   if(batchSettings.owner)item.owner=batchSettings.owner;
+   if(batchSettings.label.trim())item.label=batchSettings.label.trim();
+ }
  const hashes=items.map(x=>JSON.stringify(x));
  try{
    const news=await send('save',{items});
    updateCards(news);
    chosen.forEach((d,i)=>{
-     d.uid=news[i].uid;
+     d.uid=news[i].uid;d.checked=false;
      d.saved=hashes[i]===JSON.stringify(cardRequest(d));
+     if(d.saved)Object.assign(d.item,{owner:news[i].item.owner,label:news[i].item.label});
      if(J.batch[J.batchIndex]===d){J.saved=d.saved;J.uid=d.uid}
    });
-   if($('#modal .import-list'))closeModal();
+   batchSettings={owner:'',label:''};
+   if($('#batchPicker'))closeModal();
    if(S.view==='score')views.score();
    if(S.view==='library')views.library();
-   flash('本次新增 '+news.length+' 件，导入清单中未保存 '+J.batch.filter(x=>!x.saved).length+' 件',false,'<button class="link" data-a="view" data-v="library">查看</button>');
+   const ids=news.map(c=>c.uid);
+   const extra=ids.length===5?`<button class="link" data-a="batchToGroup" data-v="${ids.join(',')}">组合评分</button>`:'';
+   flash('已保存 '+news.length+' 件，剩余 '+J.batch.filter(x=>!x.saved).length+' 件草稿',false,
+     extra+'<button class="link" data-a="view" data-v="library">查看声骸库</button>',7500);
  }finally{J.saving=false;b.disabled=false;saveState()}
 };
-

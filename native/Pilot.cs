@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: AssemblyTitle("声骸工坊 · Echo Pilot")]
 [assembly: AssemblyProduct("Echo Pilot")]
 [assembly: AssemblyDescription("鸣潮角色配装、声骸评分和窗口强化助手")]
-[assembly: AssemblyVersion("2.1.4.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 internal class Pilot : Form {
     const string Url = "https://pilot.local/index.html";
     static readonly string Dir = AppDomain.CurrentDomain.BaseDirectory;
@@ -205,7 +205,7 @@ internal class Pilot : Form {
         string[] cases=profile ? new string[]{"overview","score","ocr","verify"} :
             Environment.GetEnvironmentVariable("PILOT_GUIDE_ONLY")=="1" ?
             new string[]{"overview","team","small","narrow","verify"} :
-            new string[]{"overview","lookup","team","practice","score","import","library","pick","fit","faces","automation","small","smallScore","smallAuto","narrow","review","ocr","verify"};
+            new string[]{"overview","lookup","team","practice","score","import","library","groups","pick","fit","faces","automation","small","smallScore","smallAuto","narrow","review","ocr","verify"};
         foreach(var name in cases) {
             if(name=="small")ClientSize=new Size(1120,700);
             if(name=="narrow")ClientSize=new Size(912,600);

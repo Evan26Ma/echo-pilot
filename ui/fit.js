@@ -10,15 +10,16 @@ function scoreFaces(){
  ${avatar(c,true)}<span><b>${esc(c.name)}</b><small>${icon(c.element,13)} ${c.element} · ${c.weapon}</small></span>${S.starred.includes(c.id)?'<i>★</i>':''}</button>`).join(''):'<p>没有匹配的角色。</p>';
 }
 function pickFace(mode='score',current=S.role,uid=''){
- const title={score:'选择评分角色',record:'选择重评角色',filter:'按库中角色筛选'}[mode];
+ const title={score:'选择评分角色',record:'选择重评角色',filter:'按库中角色筛选',group:'选择组合的评分角色'}[mode];
  openModal(title,`<div class="searchbox">${icon('search')}<input type="search" placeholder="输入中文、拼音或别名，收藏角色排在前面" id="faceQuery"></div><div id="faceGrid" data-mode="${mode}" data-current="${esc(current)}" data-uid="${esc(uid)}"></div>`,
-   mode==='filter'?'<button class="btn" data-a="facePick" data-v="">显示全部角色</button>':'','compare-dialog');
+   mode==='filter'?'<button class="btn" data-a="facePick" data-v="">显示全部角色</button>':mode==='group'?groupBack():'','compare-dialog');
  scoreFaces();$('#faceQuery').focus();
 }
 actions.scoreRole=()=>pickFace();
 inputs.faceQuery=scoreFaces;
 actions.facePick=b=>{
  const value=b.dataset.v,{mode,uid}=$('#faceGrid').dataset;
+ if(mode==='group')return setGroupRole(value);
  if(mode==='record')return rescoreDialog(uid,value);
  closeModal();
  if(mode==='filter'){L.role=value;L.page=0;views.library();return}

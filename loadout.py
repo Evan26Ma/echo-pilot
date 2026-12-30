@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 import unicodedata
 from core import check, STATS
 from rating import config, quick_score, echo_catalog, key_stat, ROLL
-from vault import clean_plan
+from vault import clean_plan, group_fields
 
 def species(name):
     normalized=unicodedata.normalize('NFKC',name).replace('・','·').replace('•','·').replace(' ','')
@@ -25,6 +25,49 @@ def echo_stats(cards):
             if k not in (5,6,7):pct.add(name)
             values[name]+=value
     return {key:(value/10 if key in pct else value) for key,value in values.items()}
+
+def group_score(cards,plans,params):
+    """Re-evaluate precisely the selected IDs in order. Never swap in recommendations."""
+    lookup={c['uid']:c for c in cards}
+    fields=group_fields(params,plans,lookup,True)
+    role,team=fields['role'],fields['team']
+    t=plans[role]['teams'][team]
+    selected=[lookup[uid] for uid in fields['uids']]
+    picks=[];warnings=[];points=0;scored=0
+    sets=Counter();names=[];owners=set();costs=0;partial=0;other_main=0
+    for rec in selected:
+        p,a=rec['plan'],rec['item']
+        cost,main=p['cost'],p['main']
+        costs+=cost
+        sets[a['set']]+=1
+        names.append(species(a['name']))
+        owners.add(a['owner'])
+        score=None
+        if a['rows']:
+            conf,_=config(dict(role=role,team=team,cost=cost,main=main,scheme='xw',target=35))
+            cents=round(quick_score(conf,a['rows'])['score']*100)
+            score=cents/100;points+=cents;scored+=1
+            if len(a['rows'])<5:partial+=1
+        if not any(cost==k and main in t['options'][i] for i,(k,_) in enumerate(t['slots'])):other_main+=1
+        picks.append(dict(uid=rec['uid'],score=score))
+    n=len(selected)
+    if n>scored:warnings.append(f'{n-scored} 件仅有外部原分，未计入小维分，请补录副词条')
+    if partial:warnings.append(f'{partial} 件未开满五条，按已录副词条试算')
+    if len(owners)>1:warnings.append('包含不同归属的声骸，请核对')
+    if any(v>1 for k,v in Counter(names).items() if k):warnings.append('有同种声骸，合鸣件数可能不足')
+    if costs>12:warnings.append(f'COST 合计 {costs}，超过 12')
+    elif n==5 and sorted(r['plan']['cost'] for r in selected)!=sorted(k for k,_ in t['slots']):
+        warnings.append('推荐 COST 配置为 '+t['layout'])
+    if other_main:warnings.append(f'{other_main} 件主属性或 COST 不在推荐范围')
+    if names and names[0]!=species(t['first']):warnings.append('推荐首位为'+t['first'])
+    if '' in names or '' in sets:warnings.append('部分名称或合鸣未填，无法完整核对配装')
+    required={a['name']:a['count'] for a in t['parts']}
+    if any(k and v>required.get(k,0) for k,v in sets.items()):
+        warnings.append('合鸣与当前配队不一致')
+    return dict(picks=picks,count=n,scored=scored,total=points/100 if scored else None,
+                average=round(points/scored)/100 if scored else None,cost=costs,
+                stats=echo_stats(selected),warnings=warnings,partial=partial,
+                sets=[dict(name=k,count=sets[k],need=v) for k,v in required.items()])
 
 def recommend(cards,plans,params):
     p=clean_plan(params['plan'],plans)
