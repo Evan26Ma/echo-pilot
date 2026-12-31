@@ -6,12 +6,25 @@ from vault import Vault, short, clean_plan, make_card, MAX_LIBRARY_BYTES, OWNERS
 
 TEST='--test' in sys.argv
 MAX_IMAGE=20*1024*1024
+WINDOW_TARGETS=frozenset(('local','cloud'))
+
+def window_target(d):
+    target=d.get('windowTarget','local')
+    check(type(target)==str and target in WINDOW_TARGETS,'未知的鸣潮窗口类型')
+    return target
+
+def window_kwargs(target):
+    # Keep the local call shape compatible with the test double and older host
+    # builds.  The cloud profile is explicit because it changes identity rules.
+    return {} if target=='local' else {'target':target}
+
 def integer(x,lo,hi,label):
     check(type(x)==int and lo<=x<=hi,f'{label}应在 {lo} 至 {hi} 之间')
     return x
 
 def automation_limits(d,plans):
     """Resolve the exact slot and a single sonata before attempting to open a game window."""
+    target=window_target(d)
     p=clean_plan(d['plan'],plans)
     conf,matched=config(p)
     check(matched,'该主词条没有匹配角色的权重，只能单独评分')
@@ -22,9 +35,10 @@ def automation_limits(d,plans):
     selected=d.get('sonata')
     check(selected and selected in team['slotSets'][ix],'请选择与当前首位和槽位相符的合鸣套装')
     if 'openOnly' in d:
-        check(d['openOnly'] is True and set(d)=={'openOnly','plan','sonata'},
+        check(d['openOnly'] is True and set(d).issubset({'openOnly','plan','sonata','windowTarget'}),
               '试按检查不能携带预算、材料确认或标记选项')
         return p,conf,selected,None,False
+    check(target=='local','云·鸣潮当前仅支持只读窗口评分，不能进入强化流程')
     pieces=integer(d.get('pieces'),1,100,'件数')
     tuners=integer(d.get('tuners'),10,5000,'调谐器')
     xp=integer(d.get('xp'),4500,14300000,'总经验')
@@ -135,8 +149,9 @@ class App:
         check(not self.test,'自检禁止访问真实游戏')
         self.ticket=None
         plan,conf,selected,budget,tag=automation_limits(d,self.plans)
+        target=window_target(d)
         from session import Window,Session
-        with Window(False,self.stop) as w:
+        with Window(False,self.stop,**window_kwargs(target)) as w:
             ocr=self.open_ocr()
             sess=Session(w,ocr,None,budget,lambda x:None,lambda a,b:None,tag,**self.slot_spec(plan,selected))
             ticket=sess.preflight()
@@ -146,22 +161,24 @@ class App:
             check(s.solve(())['decision']=='upgrade','当前目标不建议投入，请更换目标或资源偏好')
         self.stop()
         key=secrets.token_urlsafe(24)
-        self.ticket=(key,ticket['at'],ticket,plan,budget,tag)
+        self.ticket=(key,ticket['at'],ticket,plan,budget,tag,target)
         return dict(token=key,info=info,name=ticket['name'],set=ticket['set'],cost=plan['cost'],main=plan['main'],
                     seconds=max(0,int(155-(time.monotonic()-ticket['at']))),openOnly=budget is None,
                     pieces=budget.pieces if budget else 0,tuners=budget.tuners if budget else 0,
-                    xp=budget.xp if budget else 0,tag=tag,role=ROLES[plan['role']]['name'],target=plan['target'])
+                    xp=budget.xp if budget else 0,tag=tag,role=ROLES[plan['role']]['name'],target=plan['target'],
+                    windowTarget=target)
     def try_input(self,d):
         check(not self.test,'自检禁止操作真实游戏')
         state,self.ticket=self.ticket,None
         check(state and state[0]==d.get('token') and d.get('openOnly') is True and set(d)=={'token','openOnly'},
               '请重新核对背包并确认试按')
-        _,start,ticket,p,b,tag=state
+        _,start,ticket,p,b,tag,target=state
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
+        check(target=='local','云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         from session import Window,Session
         try:
             ocr=self.open_ocr()
-            with Window(True,self.stop,navigation_only=True) as w:
+            with Window(True,self.stop,navigation_only=True,**window_kwargs(target)) as w:
                 w.wait(.35)
                 sess=Session(w,ocr,None,b,lambda x:None,lambda a,b:None,tag,
                              **self.slot_spec(p,ticket['set']))
@@ -174,8 +191,9 @@ class App:
         self.ticket=None
         check(state and state[0]==d.get('token') and d.get('spend') is True and set(d)=={'token','spend'},
               '请重新只读检查并明确确认本轮预算')
-        key,start,ticket,p,b,tag=state
+        key,start,ticket,p,b,tag,target=state
         check(b is not None and ticket.get('limits') is not None,'试按凭据不能用于正式强化，请核对材料和预算后重新检查')
+        check(target=='local','云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
         from session import Window,Session
         conf,matched=config(p)
@@ -194,7 +212,7 @@ class App:
             note('副词条已更新',rows=rows,name=sess.name,sonata=sess.sonata,
                  result=finish_result(result,conf,rows,matched))
         try:
-            with Window(True,self.stop) as w:
+            with Window(True,self.stop,**window_kwargs(target)) as w:
                 for seconds in range(3,0,-1):
                     note(f'{seconds} 秒后开始，按 F8 可随时停止')
                     w.wait(1.0)
@@ -276,17 +294,19 @@ class App:
         if op=='windowStatus':
             check(not self.test,'自检禁止访问真实游戏')
             from window_io import Window
-            with Window(False,self.stop) as w:
+            target=window_target(d)
+            with Window(False,self.stop,**window_kwargs(target)) as w:
                 return w.status()
         if op=='capture':
             check(not self.test,'自检禁止读取真实游戏')
             from session import Window
             reader=self.open_ocr()
-            with Window(False,self.stop) as w:
+            target=window_target(d)
+            with Window(False,self.stop,**window_kwargs(target)) as w:
                 first=game_image(reader,w.frame())
                 w.wait(.2)
                 check(first==game_image(reader,w.frame()),'两次读屏结果不同，请等待动画结束')
-                first['source']='鸣潮窗口'
+                first['source']='云·鸣潮窗口' if target=='cloud' else '鸣潮窗口'
                 return dict(info=w.info(),items=[first])
         if op=='preflight':return self.prepare(d)
         if op=='tryInput':return self.try_input(d)

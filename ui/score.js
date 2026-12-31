@@ -118,7 +118,8 @@ views.score=()=>{
   $('#main').innerHTML=`<div class="wrap">
     <div class="section-head"><div><h2>声骸评分</h2>${J.uid?'<small>正在编辑库中声骸</small>':''}</div>
       <div class="action-row"><button class="link" data-a="demo">视频示例</button>
-      <button class="btn" data-a="capture">${icon('scan',15)}读取鸣潮窗口</button>
+      <label class="window-kind"><span>窗口</span><select id="windowTarget" class="minimal" aria-label="窗口类型">${windowTargetOptions()}</select></label>
+      <button class="btn" data-a="capture">${icon('scan',15)}读取窗口</button>
       <button class="btn" data-a="photo" title="选择本地截图（Ctrl + U），或直接按 Ctrl + V 粘贴剪贴板截图">${icon('pic',15)}导入截图 <kbd class="btn-kbd">Ctrl+V</kbd></button>
       <button class="btn prime" data-a="import">${icon('import',15)}小维 / JSON 导入</button></div></div>
     ${batchBar()}
@@ -128,7 +129,7 @@ views.score=()=>{
       <section class="panel editor">
         <div class="row"><h3>副词条 <em>${J.item.rows.length} / 5</em></h3><button class="link" data-a="clear">${icon('plus',14)}新建声骸</button></div>
         <div class="stat-table">${visibleRows.map(statSelector).join('')}</div>
-        ${!J.item.rows.length?'<div class="quick-paste-hint">'+icon('pic',15)+'<span>懒得手选？直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴游戏截图，或点上方「读取鸣潮窗口」自动填表。</span></div>':''}
+        ${!J.item.rows.length?'<div class="quick-paste-hint">'+icon('pic',15)+'<span>懒得手选？直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴游戏截图，或点上方「读取所选窗口」自动填表。</span></div>':''}
         ${itemInfo()}
         <div id="review">${reviewBox()}</div>
         <div class="save-row">
@@ -149,7 +150,7 @@ views.score=()=>{
         </details>
       </section>
     </div>
-    <div class="page-note">${icon('info',14)}<span>分数按满级主词条与已开副词条估算。快捷键：<kbd>Ctrl</kbd> + <kbd>V</kbd> 直接粘贴截图或小维文本，<kbd>Ctrl</kbd> + <kbd>U</kbd> 选择本地截图，图像仅在本机离线识别。</span></div>
+    <div class="page-note">${icon('info',14)}<span>分数按满级主词条与已开副词条估算。云·鸣潮只读取画面并在本机离线识别，不发送后台输入。快捷键：<kbd>Ctrl</kbd> + <kbd>V</kbd> 直接粘贴截图或小维文本，<kbd>Ctrl</kbd> + <kbd>U</kbd> 选择本地截图。</span></div>
   </div>`;
   $('#metaFold>summary')?.addEventListener('click',()=>{J.metaOpen=!$('#metaFold').open});
   $('#solverFold>summary')?.addEventListener('click',()=>{J.solverOpen=!$('#solverFold').open});

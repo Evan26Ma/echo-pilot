@@ -13,7 +13,15 @@ const choices=(obj,current)=>Object.entries(obj).map(([id,n])=>option(id,n,curre
 const actions={},changes={},inputs={},views={},pending=new Map(),issues=[];
 let rid=0, D, byId, sets, toastId, prefTimer;
 const S={view:'guide',role:'1213',team:0,slot:0,cost:4,main:'暴击',scheme:'xw',target:35,objective:'tuner',
-         q:'',element:'',starOnly:false,starred:[],male:false,teams:{},slotMains:[],busy:'',running:false};
+         q:'',element:'',starOnly:false,starred:[],male:false,teams:{},slotMains:[],busy:'',running:false,
+         windowTarget:'local'};
+const windowTargets={
+  local:{label:'本地鸣潮',detail:'本地客户端 · 可按现有安全流程强化'},
+  cloud:{label:'云·鸣潮（只读）',detail:'云端画面 · 仅截图评分，不发送输入'}
+};
+const windowTargetOptions=(current=S.windowTarget)=>Object.entries(windowTargets)
+  .map(([key,value])=>option(key,value.label,key===current)).join('');
+const windowTargetLabel=()=>windowTargets[S.windowTarget]?.label||windowTargets.local.label;
 const elements={冷凝:'#6fc4f5',热熔:'#f57b62',导电:'#b78bfa',气动:'#5fd4b2',衍射:'#eed078',湮灭:'#e579a8'};
 const objectives={tuner:'省调谐器',tube:'省密音筒',base:'省胚子',mix:'综合消耗'};
 const paths={
@@ -142,7 +150,7 @@ function loadPlan(p){
 }
 function isMatch(){return team().slots[S.slot][0]===S.cost&&team().options[S.slot].includes(S.main)}
 function drawHeader(){
-  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.2.2</span></div></div>
+  $('#bar').innerHTML=`<div class="brand">${logo}<div class="brand-title">声骸工坊<span class="brand-tag">2.3.0</span></div></div>
     <nav>${Object.entries(navs).map(([k,n])=>`<button data-a="view" data-v="${k}" aria-current="${S.view===k?'page':'false'}" class="${S.view===k?'on':''}">${icon(k,16)}${n}${k==='library'&&D.library.length?'<em>'+D.library.length+'</em>':''}</button>`).join('')}</nav>
     <div class="tail">${S.running?'<button data-a="stop" class="danger">立即停止 · F8</button>':`<button data-a="tour" class="tour-btn" title="手把手带你走一遍主流程">${icon('compass',14)}<span>新手引导</span></button><span class="online"><i></i>本地引擎</span>`}<button class="icon-btn" title="使用说明与来源" data-a="about">${icon('info',17)}</button></div>`;
 }
@@ -259,7 +267,7 @@ actions.details=()=>{
     <details><summary>${esc(t.source)}与资料来源</summary><p>${t.inferred?'部分建议由套装效果和队友机制推导。':'来自小维公开攻略图的整理。'} 评分权重来自独立的角色快照，分数不直接计算整队伤害。</p>
     ${t.sources.map(x=>`<p class="source-url">${esc(decodeURI(x))}</p>`).join('')}</details>`);
 };
-actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.2.2',`<h3>常用快捷键</h3>
+actions.about=()=>openModal('声骸工坊 · Echo Pilot 2.3.0',`<h3>常用快捷键</h3>
 <p><kbd>Ctrl + V</kbd> 直接粘贴剪贴板截图（支持 Win+Shift+S / 微信 / QQ / 复制的图片文件）在本地识别并评分，在角色配装、声骸评分、声骸库与导入弹窗均可直接触发；在评分页未选中输入框时也支持直接粘贴小维文本或 JSON。<br>
 <kbd>Ctrl + U</kbd> 快速选择本地截图文件上传识别。<br>
 <kbd>F8</kbd> 后台强化运行中立即停止后续操作。<br>

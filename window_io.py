@@ -18,6 +18,7 @@ import win32process as proc
 import win32security as security
 
 from core import ROOT, Stop, check
+from window_profiles import CLOUD, LOCAL, get_profile, profile_keys
 
 _user = ct.WinDLL('user32', use_last_error=True)
 _kernel = ct.WinDLL('kernel32', use_last_error=True)
@@ -60,14 +61,20 @@ class _Identity:
     cls: str
 
 
-def _identity(h):
+def _identity(h, target='local'):
     """Verify top-level game window and process lifetime, not merely a title."""
+    check(target in profile_keys(), '未知的鸣潮窗口类型，已停止')
+    profile = get_profile(target)
     try:
         check(h and gui.IsWindow(h) and gui.IsWindowVisible(h) and not gui.GetWindow(h, con.GW_OWNER),
-              '鸣潮窗口已关闭、隐藏或不再可用')
-        check(not gui.IsIconic(h), '请还原鸣潮窗口。可以遮挡，但不能最小化')
+              f'{profile.label}窗口已关闭、隐藏或不再可用')
+        check(not gui.IsIconic(h), f'请还原{profile.label}窗口。可以遮挡，但不能最小化')
         title, cls = gui.GetWindowText(h).strip(), gui.GetClassName(h)
-        check(title in _TITLES and cls == _GAME_CLASS, '窗口标题或类型不匹配，已停止')
+        if target == 'local':
+            title_ok, class_ok = title in _TITLES, cls == _GAME_CLASS
+        else:
+            title_ok, class_ok = profile.matches_title(title), profile.matches_class(cls)
+        check(title_ok and class_ok, f'{profile.label}窗口标题或类型不匹配，已停止')
         tid, pid = proc.GetWindowThreadProcessId(h)
         handle = api.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION only
         try:
@@ -75,8 +82,10 @@ def _identity(h):
             size = wt.DWORD(len(path))
             times = [wt.FILETIME() for _ in range(4)]
             check(_query(int(handle), 0, path, ct.byref(size)) and
-                  _times(int(handle), *(ct.byref(t) for t in times)), '无法核验鸣潮进程')
-            check(os.path.basename(path.value).lower() in _PROGRAMS, '窗口所属进程并非鸣潮')
+                  _times(int(handle), *(ct.byref(t) for t in times)), f'无法核验{profile.label}进程')
+            program_ok = (os.path.basename(path.value).lower() in _PROGRAMS
+                          if target == 'local' else profile.matches_program(path.value))
+            check(program_ok, f'窗口所属进程并非{profile.label}')
             born = (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
             return _Identity(h, tid, pid, born, path.value, title, cls)
         finally:
@@ -87,28 +96,35 @@ def _identity(h):
         raise Stop('无法核验鸣潮窗口，已停止。请确认游戏与助手的权限一致') from e
 
 
-def _find():
+def _find(target='local'):
+    check(target in profile_keys(), '未知的鸣潮窗口类型，已停止')
+    profile = get_profile(target)
     candidates = []
     def collect(h, _):
         try:
-            if gui.IsWindowVisible(h) and gui.GetWindowText(h).strip() in _TITLES \
-                    and gui.GetClassName(h) == _GAME_CLASS and not gui.GetWindow(h, con.GW_OWNER):
+            title, cls = gui.GetWindowText(h).strip(), gui.GetClassName(h)
+            if target == 'local':
+                title_ok, class_ok = title in _TITLES, cls == _GAME_CLASS
+            else:
+                title_ok, class_ok = profile.matches_title(title), profile.matches_class(cls)
+            if gui.IsWindowVisible(h) and title_ok and class_ok and not gui.GetWindow(h, con.GW_OWNER):
                 candidates.append(h)
         except gui.error:
             pass
         return True
     gui.EnumWindows(collect, None)
-    check(candidates, '找不到鸣潮游戏窗口。请打开简中客户端并使用窗口或无边框模式')
-    check(len(candidates) == 1, '检测到多个鸣潮窗口，无法唯一确认目标，已停止')
-    return _identity(candidates[0])
+    check(candidates, f'找不到{profile.label}窗口。请打开目标客户端并使用窗口或无边框模式')
+    check(len(candidates) == 1, f'检测到多个{profile.label}窗口，无法唯一确认目标，已停止')
+    return _identity(candidates[0], target)
 
 
-def _geometry(hwnd):
+def _geometry(hwnd, profile=LOCAL):
     try:
         _, _, w, h = gui.GetClientRect(hwnd)
         x, y = gui.ClientToScreen(hwnd, (0, 0))
-        check(w >= 1280 and h >= 720 and abs(w / h - 16/9) < .012,
-              '请设置 16:9 游戏客户区，最低 1280×720')
+        check(w >= profile.min_width and h >= profile.min_height and
+              abs(w / h - 16/9) < profile.ratio_tolerance,
+              f'{profile.label}画面需铺满 16:9 客户区，最低 {profile.min_width}×{profile.min_height}')
         check(w < 32768 and h < 32768 and w*h <= 34_000_000, '游戏分辨率超出支持范围')
         return x, y, x + w, y + h
     except gui.error as e:
@@ -252,10 +268,15 @@ def _elevated(pid):
 
 class Window:
     """Scoped capture and strictly targeted messages. Always use as a context manager."""
-    def __init__(self, armed, stop, *, navigation_only=False):
+    def __init__(self, armed, stop, *, navigation_only=False, target='local'):
         self.stop = stop
         self.armed = armed is True
         self.navigation_only = navigation_only
+        check(target in profile_keys(), '未知的鸣潮窗口类型，已停止')
+        self.target = target
+        self.profile = get_profile(target)
+        check(not self.armed or self.profile.allow_input,
+              '云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         self._opened = False
         self._abort_reason = '已按 F8 停止'
         self._closed = threading.Event()
@@ -263,9 +284,9 @@ class Window:
         self._watcher = None
         self._cap = None
         self.stop()
-        self._id = _find()
+        self._id = _find() if target == 'local' else _find(target)
         self.h, self.pid = self._id.hwnd, self._id.pid
-        self.rect = _geometry(self.h)
+        self.rect = _geometry(self.h) if target == 'local' else _geometry(self.h, self.profile)
         self.guard()
 
     def __enter__(self):
@@ -289,7 +310,7 @@ class Window:
 
     def info(self):
         l, t, r, b = self.rect
-        return f'{self._id.title} · {r-l}×{b-t} · Windows 窗口捕获（WGC）'
+        return f'{self.profile.label} · {self._id.title} · {r-l}×{b-t} · Windows 窗口捕获（WGC）'
 
     def status(self):
         """Inspect the verified window without starting WGC or requesting any input."""
@@ -324,7 +345,9 @@ class Window:
         self.stop()
         check(not self._abort.is_set() and not _f8(), self._abort_reason)
         check(not self._closed.is_set(), '操作窗口已关闭')
-        check(self.h == self._id.hwnd and _identity(self.h) == self._id and _geometry(self.h) == self.rect,
+        current = _identity(self.h) if self.target == 'local' else _identity(self.h, self.target)
+        rect = _geometry(self.h) if self.target == 'local' else _geometry(self.h, self.profile)
+        check(self.h == self._id.hwnd and current == self._id and rect == self.rect,
               '游戏进程、窗口或客户区已变化，请重新检查')
         if self.armed:
             _background_only(self._id)
@@ -349,7 +372,8 @@ class Window:
         self.guard()
         im = _crop_client(self.h, self.rect, im)
         lo, hi = im.resize((128, 72)).convert('L').getextrema()
-        check(hi >= 65 and hi - lo >= 45, '游戏窗口为黑屏或无有效内容，已停止')
+        check(hi >= 65 and hi - lo >= 45,
+              f'{self.profile.label}窗口为黑屏或无有效内容，已停止')
         return canonical(im)
 
     def _emit(self, msg, wparam, lparam):
@@ -364,7 +388,8 @@ class Window:
             raise Stop(f'游戏未接收后台窗口消息（{code}），已停止。不会切前台或重试')
 
     def click(self, x, y):
-        check(self.armed and (x, y) in _POINTS, '只读预览或未知操作，禁止点击')
+        check(self.profile.allow_input and self.armed and (x, y) in _POINTS,
+              '只读预览、云·鸣潮或未知操作，禁止点击')
         if self.navigation_only:
             check(not self._opened and (x, y)==(1718, 987), '试按只允许一次培养页入口操作')
             self._opened = True
@@ -379,7 +404,8 @@ class Window:
         self.wait(.54)
 
     def key(self, key):
-        check(self.armed and not self.navigation_only and key in _KEYS, '只读预览或未知操作，禁止按键')
+        check(self.profile.allow_input and self.armed and not self.navigation_only and key in _KEYS,
+              '只读预览、云·鸣潮或未知操作，禁止按键')
         code = api.MapVirtualKey(key, 0)
         check(0 < code <= 255, '未知按键扫描码')
         param = 1 | (code << 16)

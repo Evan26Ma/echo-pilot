@@ -7,6 +7,8 @@
 .section-head>div:first-child{display:flex;align-items:baseline;gap:10px;min-width:0}
 .action-row,.batchbar,.pagination,.review-line,.record-head,.record-sub,.record-compare,.vault-card footer,.heading-row,.currentPick,.latest,.plan-banner,.save-row,.loadingline{display:flex;align-items:center;gap:10px}
 .action-row>.link{margin-right:6px}
+.window-kind{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
+.window-kind .minimal{min-height:31px;padding-top:4px;padding-bottom:4px}
 
 /* Surfaces & Form Controls */
 .panel{background:var(--bg-surface);border:1px solid var(--line);border-radius:6px;padding:var(--space);min-width:0}

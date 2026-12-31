@@ -16,13 +16,13 @@ function syncKeepBudget(){
  A.xp=Math.min(14300000,tubesToXp(bAvail));
 }
 const runParams=()=>A.ready
- ?{plan:plan(),sonata:A.sonata,pieces:A.pieces,tuners:A.tuners,xp:A.xp,ready:true,tag:A.tag}
- :{plan:plan(),sonata:A.sonata,openOnly:true};
+ ?{plan:plan(),sonata:A.sonata,pieces:A.pieces,tuners:A.tuners,xp:A.xp,ready:true,tag:A.tag,windowTarget:S.windowTarget}
+ :{plan:plan(),sonata:A.sonata,openOnly:true,windowTarget:S.windowTarget};
 const activeMatch=()=>isMatch()&&(S.scheme==='team'||role().valid[S.cost].includes(S.main)||!!selectedModel().cost);
-const canRun=()=>activeMatch()&&A.ready&&!S.running&&!A.waiting&&Number.isInteger(A.pieces)&&A.pieces>=1&&A.pieces<=100
+const canRun=()=>S.windowTarget==='local'&&activeMatch()&&A.ready&&!S.running&&!A.waiting&&Number.isInteger(A.pieces)&&A.pieces>=1&&A.pieces<=100
  &&Number.isInteger(A.tuners)&&A.tuners>=10&&A.tuners<=5000&&Number.isInteger(A.xp)&&A.xp>=4500&&A.xp<=14300000;
 const canCheck=()=>A.ready?canRun():activeMatch()&&!S.running&&!A.waiting;
-const canTrial=()=>canCheck()&&A.ticket?.openOnly===!A.ready;
+const canTrial=()=>S.windowTarget==='local'&&canCheck()&&A.ticket?.openOnly===!A.ready;
 const canSpend=()=>canRun()&&A.ticket?.openOnly===false;
 function invalidate(clear=false){
  const need=!!(A.ticket||A.waiting);++A.revision;A.ticket=null;clearInterval(A.timer);
@@ -45,7 +45,7 @@ function bagTargetLine(){
 function targetBlock(){
  const t=team(),matched=isMatch(),c=role();
  return `<section class="panel auto-block">
-  <div class="auto-block-head"><h3>① 强化目标</h3><button class="link" data-a="details">合鸣与技能 ${icon('chev',13)}</button></div>
+  <div class="auto-block-head"><h3>① 强化目标</h3><div class="auto-head-tools"><label class="window-kind"><span>窗口</span><select id="windowTarget" class="minimal" aria-label="窗口类型">${windowTargetOptions()}</select></label><button class="link" data-a="details">合鸣与技能 ${icon('chev',13)}</button></div></div>
   <div class="auto-target-row" style="--el:${elements[c.element]}">
    <div class="auto-role-info">
     <div class="mini">${avatar(c)}</div>
@@ -61,10 +61,10 @@ function targetBlock(){
   ${!activeMatch()?`<div class="notice caution">${!matched?'评分页的 '+S.cost+'C · '+esc(prettyMain(S.main))+' 不在这套配装中，请在上方重选槽位。':'当前规则不认可所选主词条，请换主词条或展开下方高级设置。'}</div>`:''}
   <details class="prep-fold" id="prepFold" ${A.prepOpen?'open':''}>
    <summary><span>游戏背包需选中：<strong>${esc(bagTargetLine())}</strong></span><span class="fold-cue">准备细则 ${icon('down',12)}</span></summary>
-   <ol class="prep-list">
+    <ol class="prep-list">
     <li><b>简中 16:9 窗口</b>（≥ 1280 × 720），可被遮挡但不要最小化或移动。</li>
     <li><b>背包按等级升序置顶</b>，筛选未锁/未装/未弃的五星 +0 胚子并点选第一格，右侧可见「合鸣效果」。</li>
-    <li><b>正式强化前</b>在游戏内清空已选材料、只用密音筒，开启「阶段放入」和「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。</li>
+    <li>${S.windowTarget==='cloud'?'<b>云·鸣潮当前只读</b>。请把云游戏画面铺满窗口客户区，使用「声骸评分」读取或导入截图。后台强化和试按入口会保持关闭。':'<b>正式强化前</b>在游戏内清空已选材料、只用密音筒，开启「阶段放入」和「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。'}</li>
    </ol>
   </details>
  </section>`;
@@ -131,17 +131,17 @@ function windowReport(state){
  const elevation=v=>v===true?'管理员':v===false?'普通':'未知';
  const position=state.background===true?'后台':state.background===false?'前台':'前后台未知';
  const mismatch=state.game===true&&state.pilot===false;
- return `<p><b>鸣潮 · ${esc(position)} · ${esc(state.width)} × ${esc(state.height)}</b></p>
+ return `<p><b>${esc(windowTargetLabel())} · ${esc(position)} · ${esc(state.width)} × ${esc(state.height)}</b></p>
   <p>游戏权限　${elevation(state.game)}<br>工坊权限　${elevation(state.pilot)}</p>
   ${mismatch?'<div class="notice caution">游戏权限高于工坊，后台点击可能被拒绝。可以先用「声骸评分」读取窗口或导入截图。工坊不会自动提权或切到前台代点。</div>':''}
-  <p>本次只检查窗口信息，没有截图或发送输入。要识别声骸，请在游戏背包选中声骸后，切回工坊点「只读检查」。只有试按后才能知道游戏是否响应。</p>`;
+  <p>${S.windowTarget==='cloud'?'云·鸣潮模式只检查窗口信息和画面，不会试按、强化或切到前台。':'本次只检查窗口信息，没有截图或发送输入。要识别声骸，请在游戏背包选中声骸后，切回工坊点「只读检查」。只有试按后才能知道游戏是否响应。'}</p>`;
 }
 actions.windowStatus=async()=>{
  if(A.waiting||S.running)return;
  openModal('检测鸣潮窗口','<p id="windowProbe">正在核对窗口与权限…</p>');
  const pending=$('#windowProbe');
  try{
-   const state=await send('windowStatus');
+   const state=await send('windowStatus',{windowTarget:S.windowTarget});
    if(pending.isConnected)openModal('鸣潮窗口信息',windowReport(state));
  }catch(e){
    if(pending.isConnected)openModal('未能核对窗口','<p>'+esc(errorText(e))+'</p><p>未截图，未发送任何游戏输入。</p>');
@@ -170,7 +170,7 @@ views.auto=()=>{
   ${budgetBlock()}
   <section class="panel auto-launch" data-mode="${mode}">
    <div class="ready-strip">
-    <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>允许按上方额度消耗「密音筒与调谐器」正式强化（不勾则仅 0 消耗试按培养）</label>
+    <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()&&S.windowTarget==='local'?'':'disabled'} ${A.ready?'checked':''}>${S.windowTarget==='cloud'?'云·鸣潮只读模式已锁定，不发送强化输入':'允许按上方额度消耗「密音筒与调谐器」正式强化（不勾则仅 0 消耗试按培养）'}</label>
    </div>
    <div id="runBox" data-mode="${mode}"></div>
   </section>
@@ -304,6 +304,12 @@ actions.budgetMode=b=>{
 inputs.target=()=>{if(S.view==='auto'){invalidate();paintRun()}};
 changes.ready=el=>{A.ready=el.checked;invalidate();paintRun()};
 changes.tag=el=>{A.tag=el.checked;invalidate();paintRun()};
+changes.windowTarget=el=>{
+ const next=Object.hasOwn(windowTargets,el.value)?el.value:'local';
+ if(S.windowTarget===next)return;
+ S.windowTarget=next;invalidate(true);
+ if(S.view==='auto')views.auto();
+};
 changes.sonata=el=>{invalidate(true);resetLimits();A.sonata=el.value;views.auto()};
 changes.autoSlot=el=>{invalidate(true);syncSlot(+el.value);remember();views.auto()};
 changes.autoMain=el=>{invalidate(true);S.slotMains[S.slot]=el.value;syncSlot();remember();views.auto()};
