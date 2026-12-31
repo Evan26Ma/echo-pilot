@@ -16,7 +16,7 @@ const tourSteps=[
  {
   view:'score',sel:'.section-head .action-row',short:'懒人导图',
   title:'③ 3 种懒人录入：推荐直接按 Ctrl + V',
-  body:'不用一条条手填！① 截完图（Win+Shift+S / 微信 / QQ）或复制图片后，在任意主页面直接按 Ctrl + V 立即离线识别；② 按 Ctrl + U 快速选本地截图，或点「读取鸣潮窗口」；③ 点「小维 / JSON 导入」粘贴文字或批量导入整套面板（多件支持逐件勾选保存）。',
+  body:'不用一条条手填！① 截完图（Win+Shift+S / 微信 / QQ）或复制图片后，在任意主页面直接按 Ctrl + V 立即离线识别；② 按 Ctrl + U 快速选本地截图，或点「读取所选窗口」；③ 点「小维 / JSON 导入」粘贴文字或批量导入整套面板（多件支持逐件勾选保存）。',
   tip:'在评分页未选中输入框时，按 Ctrl + V 也能直接解析剪贴板里的小维文本或 JSON。'
  },
  {

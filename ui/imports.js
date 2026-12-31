@@ -253,7 +253,8 @@ document.addEventListener('keydown',e=>{
    actions.photo();
  }
 });
-actions.capture=()=>replaceAfterCheck(()=>readSource(async()=>(await send('capture')).items,'正在核对鸣潮窗口的两次画面…',true));
+actions.capture=()=>replaceAfterCheck(()=>readSource(async()=>(await send('capture',{windowTarget:S.windowTarget})).items,
+  `正在核对${windowTargetLabel()}的两次画面…`,true));
 
 
 let reviewPage=0;
