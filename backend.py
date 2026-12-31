@@ -38,7 +38,6 @@ def automation_limits(d,plans):
         check(d['openOnly'] is True and set(d).issubset({'openOnly','plan','sonata','windowTarget'}),
               '试按检查不能携带预算、材料确认或标记选项')
         return p,conf,selected,None,False
-    check(target=='local','云·鸣潮当前仅支持只读窗口评分，不能进入强化流程')
     pieces=integer(d.get('pieces'),1,100,'件数')
     tuners=integer(d.get('tuners'),10,5000,'调谐器')
     xp=integer(d.get('xp'),4500,14300000,'总经验')
@@ -174,7 +173,6 @@ class App:
               '请重新核对背包并确认试按')
         _,start,ticket,p,b,tag,target=state
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
-        check(target=='local','云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         from session import Window,Session
         try:
             ocr=self.open_ocr()
@@ -193,7 +191,6 @@ class App:
               '请重新只读检查并明确确认本轮预算')
         key,start,ticket,p,b,tag,target=state
         check(b is not None and ticket.get('limits') is not None,'试按凭据不能用于正式强化，请核对材料和预算后重新检查')
-        check(target=='local','云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         check(time.monotonic()-start<155,'检查结果已过期，请重新检查')
         from session import Window,Session
         conf,matched=config(p)

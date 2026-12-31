@@ -19,10 +19,10 @@ const runParams=()=>A.ready
  ?{plan:plan(),sonata:A.sonata,pieces:A.pieces,tuners:A.tuners,xp:A.xp,ready:true,tag:A.tag,windowTarget:S.windowTarget}
  :{plan:plan(),sonata:A.sonata,openOnly:true,windowTarget:S.windowTarget};
 const activeMatch=()=>isMatch()&&(S.scheme==='team'||role().valid[S.cost].includes(S.main)||!!selectedModel().cost);
-const canRun=()=>S.windowTarget==='local'&&activeMatch()&&A.ready&&!S.running&&!A.waiting&&Number.isInteger(A.pieces)&&A.pieces>=1&&A.pieces<=100
+const canRun=()=>activeMatch()&&A.ready&&!S.running&&!A.waiting&&Number.isInteger(A.pieces)&&A.pieces>=1&&A.pieces<=100
  &&Number.isInteger(A.tuners)&&A.tuners>=10&&A.tuners<=5000&&Number.isInteger(A.xp)&&A.xp>=4500&&A.xp<=14300000;
 const canCheck=()=>A.ready?canRun():activeMatch()&&!S.running&&!A.waiting;
-const canTrial=()=>S.windowTarget==='local'&&canCheck()&&A.ticket?.openOnly===!A.ready;
+const canTrial=()=>canCheck()&&A.ticket?.openOnly===!A.ready;
 const canSpend=()=>canRun()&&A.ticket?.openOnly===false;
 function invalidate(clear=false){
  const need=!!(A.ticket||A.waiting);++A.revision;A.ticket=null;clearInterval(A.timer);
@@ -64,7 +64,7 @@ function targetBlock(){
     <ol class="prep-list">
     <li><b>简中 16:9 窗口</b>（≥ 1280 × 720），可被遮挡但不要最小化或移动。</li>
     <li><b>背包按等级升序置顶</b>，筛选未锁/未装/未弃的五星 +0 胚子并点选第一格，右侧可见「合鸣效果」。</li>
-    <li>${S.windowTarget==='cloud'?'<b>云·鸣潮当前只读</b>。请把云游戏画面铺满窗口客户区，使用「声骸评分」读取或导入截图。后台强化和试按入口会保持关闭。':'<b>正式强化前</b>在游戏内清空已选材料、只用密音筒，开启「阶段放入」和「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。'}</li>
+    <li>${S.windowTarget==='cloud'?'<b>云·鸣潮强化</b>。请把云游戏画面铺满窗口客户区，确认画面稳定且云端输入可用，再按同一预算流程执行。':'<b>正式强化前</b>在游戏内清空已选材料、只用密音筒，开启「阶段放入」和「强化并调谐」，保留 C 锁 / Z 弃 / Esc 返回。'}</li>
    </ol>
   </details>
  </section>`;
@@ -134,7 +134,7 @@ function windowReport(state){
  return `<p><b>${esc(windowTargetLabel())} · ${esc(position)} · ${esc(state.width)} × ${esc(state.height)}</b></p>
   <p>游戏权限　${elevation(state.game)}<br>工坊权限　${elevation(state.pilot)}</p>
   ${mismatch?'<div class="notice caution">游戏权限高于工坊，后台点击可能被拒绝。可以先用「声骸评分」读取窗口或导入截图。工坊不会自动提权或切到前台代点。</div>':''}
-  <p>${S.windowTarget==='cloud'?'云·鸣潮模式只检查窗口信息和画面，不会试按、强化或切到前台。':'本次只检查窗口信息，没有截图或发送输入。要识别声骸，请在游戏背包选中声骸后，切回工坊点「只读检查」。只有试按后才能知道游戏是否响应。'}</p>`;
+  <p>${S.windowTarget==='cloud'?'云·鸣潮会按当前授权向已核验窗口发送消息，云端若不接收消息会立即停止。':'本次只检查窗口信息，没有截图或发送输入。要识别声骸，请在游戏背包选中声骸后，切回工坊点「只读检查」。只有试按后才能知道游戏是否响应。'}</p>`;
 }
 actions.windowStatus=async()=>{
  if(A.waiting||S.running)return;
@@ -170,7 +170,7 @@ views.auto=()=>{
   ${budgetBlock()}
   <section class="panel auto-launch" data-mode="${mode}">
    <div class="ready-strip">
-    <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()&&S.windowTarget==='local'?'':'disabled'} ${A.ready?'checked':''}>${S.windowTarget==='cloud'?'云·鸣潮只读模式已锁定，不发送强化输入':'允许按上方额度消耗「密音筒与调谐器」正式强化（不勾则仅 0 消耗试按培养）'}</label>
+    <label class="tick ready"><input type="checkbox" id="ready" ${activeMatch()?'':'disabled'} ${A.ready?'checked':''}>${S.windowTarget==='cloud'?'允许按上方额度向云·鸣潮窗口发送强化消息':'允许按上方额度消耗「密音筒与调谐器」正式强化（不勾则仅 0 消耗试按培养）'}</label>
    </div>
    <div id="runBox" data-mode="${mode}"></div>
   </section>

@@ -2,8 +2,8 @@
 
 The local Windows client and 云·鸣潮 are different products.  Keeping their
 identity rules in separate profiles prevents a generic browser tab from being
-treated as the game window.  Cloud targets are intentionally read-only until a
-client-specific input contract has been verified.
+treated as the game window.  Cloud input is available only after the user
+explicitly selects the cloud profile.
 """
 from dataclasses import dataclass
 
@@ -52,10 +52,10 @@ LOCAL = WindowProfile(
 # The cloud service may be opened in Edge/Chrome, an installed PWA, or a
 # vendor WebView container.  The title hint is the primary identity check and
 # the process/class allow-list keeps unrelated browser tabs out.  A user must
-# explicitly select this profile in the UI.
+# explicitly select this profile in the UI before input is allowed.
 CLOUD = WindowProfile(
     key='cloud',
-    label='云·鸣潮（只读）',
+    label='云·鸣潮',
     title_hints=('云·鸣潮', '云鸣潮', 'wuthering waves cloud'),
     classes=(
         'Chrome_WidgetWin_',
@@ -72,7 +72,7 @@ CLOUD = WindowProfile(
     min_width=1280,
     min_height=720,
     ratio_tolerance=.012,
-    allow_input=False,
+    allow_input=True,
 )
 
 PROFILES = {p.key: p for p in (LOCAL, CLOUD)}

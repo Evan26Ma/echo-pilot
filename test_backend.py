@@ -489,15 +489,16 @@ class Guards(unittest.TestCase):
                        dict(plan=sample(main='生命')),dict(plan=sample(main='暴击伤害',slot=2))]:
             with self.subTest(change),self.assertRaises(Stop):automation_limits(dict(d,**change),PLANS)
 
-    def test_cloud_window_is_read_only(self):
+    def test_cloud_window_can_use_budget_after_explicit_selection(self):
         d=dict(plan=sample(),sonata='衔梦照世之心',openOnly=True,windowTarget='cloud')
         plan,conf,sonata,budget,tag=automation_limits(d,PLANS)
         self.assertEqual((plan['role'],sonata,budget,tag),('1311','衔梦照世之心',None,False))
         spending=dict(d)
         spending.pop('openOnly')
         spending.update(pieces=1,tuners=10,xp=4500,ready=True,tag=False)
-        with self.assertRaisesRegex(Stop,'只读'):
-            automation_limits(spending,PLANS)
+        plan,conf,sonata,budget,tag=automation_limits(spending,PLANS)
+        self.assertEqual((plan['role'],sonata,budget.pieces,budget.tuners,budget.xp,tag),
+                         ('1311','衔梦照世之心',1,10,4500,False))
         with self.assertRaises(Stop):
             automation_limits(dict(d,windowTarget='unknown'),PLANS)
 if __name__=='__main__':unittest.main()

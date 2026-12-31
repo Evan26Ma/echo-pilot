@@ -150,7 +150,7 @@ views.score=()=>{
         </details>
       </section>
     </div>
-    <div class="page-note">${icon('info',14)}<span>分数按满级主词条与已开副词条估算。云·鸣潮只读取画面并在本机离线识别，不发送后台输入。快捷键：<kbd>Ctrl</kbd> + <kbd>V</kbd> 直接粘贴截图或小维文本，<kbd>Ctrl</kbd> + <kbd>U</kbd> 选择本地截图。</span></div>
+    <div class="page-note">${icon('info',14)}<span>分数按满级主词条与已开副词条估算。云·鸣潮按所选窗口目标读取画面，强化页会遵守预算和停止保护。快捷键：<kbd>Ctrl</kbd> + <kbd>V</kbd> 直接粘贴截图或小维文本，<kbd>Ctrl</kbd> + <kbd>U</kbd> 选择本地截图。</span></div>
   </div>`;
   $('#metaFold>summary')?.addEventListener('click',()=>{J.metaOpen=!$('#metaFold').open});
   $('#solverFold>summary')?.addEventListener('click',()=>{J.solverOpen=!$('#solverFold').open});

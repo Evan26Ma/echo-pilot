@@ -275,8 +275,6 @@ class Window:
         check(target in profile_keys(), '未知的鸣潮窗口类型，已停止')
         self.target = target
         self.profile = get_profile(target)
-        check(not self.armed or self.profile.allow_input,
-              '云·鸣潮当前仅支持只读窗口评分，未发送任何输入')
         self._opened = False
         self._abort_reason = '已按 F8 停止'
         self._closed = threading.Event()
@@ -384,12 +382,12 @@ class Window:
         if not _post(self.h, msg, wparam, lparam):
             code = ct.get_last_error()
             if code == 5:
-                raise Stop('Windows 访问被拒绝（5）。游戏与工坊权限可能不同，已停止。可继续只读评分，不会切前台或重试')
+                raise Stop('Windows 访问被拒绝（5）。游戏与工坊权限可能不同，已停止。请重新核验窗口，可回退到只读评分')
             raise Stop(f'游戏未接收后台窗口消息（{code}），已停止。不会切前台或重试')
 
     def click(self, x, y):
         check(self.profile.allow_input and self.armed and (x, y) in _POINTS,
-              '只读预览、云·鸣潮或未知操作，禁止点击')
+              '只读预览或未知操作，禁止点击')
         if self.navigation_only:
             check(not self._opened and (x, y)==(1718, 987), '试按只允许一次培养页入口操作')
             self._opened = True
@@ -405,7 +403,7 @@ class Window:
 
     def key(self, key):
         check(self.profile.allow_input and self.armed and not self.navigation_only and key in _KEYS,
-              '只读预览、云·鸣潮或未知操作，禁止按键')
+              '只读预览或未知操作，禁止按键')
         code = api.MapVirtualKey(key, 0)
         check(0 < code <= 255, '未知按键扫描码')
         param = 1 | (code << 16)
